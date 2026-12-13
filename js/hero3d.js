@@ -56,6 +56,40 @@
     } catch (e) { return false; }
   }
 
+  // 代码墙贴图：深底 + 随机代码行
+  function codeTexture(seed) {
+    var w = 256, h = 512;
+    var cv = document.createElement('canvas');
+    cv.width = w; cv.height = h;
+    var g = cv.getContext('2d');
+    g.fillStyle = '#03080b';
+    g.fillRect(0, 0, w, h);
+
+    var words = ['const', 'let', 'await', 'async', 'function', 'return', 'if', 'else',
+      '{', '}', '(', ')', '=>', '===', 'null', 'true', 'false', 'import', 'export',
+      'class', 'new', 'try', 'catch', 'throw', '0x1f', '[]', '...', 'yield'];
+    var pal = ['rgba(64,226,190,', 'rgba(111,231,251,', 'rgba(167,139,250,'];
+    g.font = '10px "Cascadia Code", Consolas, monospace';
+    var rnd = seed || 1;
+    function rand() { rnd = (rnd * 16807) % 2147483647; return rnd / 2147483647; }
+
+    for (var line = 0; line < h / 13; line++) {
+      var x = 8 + rand() * 60;
+      var count = 2 + Math.floor(rand() * 5);
+      for (var k = 0; k < count; k++) {
+        var word = words[Math.floor(rand() * words.length)];
+        var a = 0.22 + rand() * 0.5;
+        g.fillStyle = pal[Math.floor(rand() * pal.length)] + a.toFixed(2) + ')';
+        g.fillText(word, x, 12 + line * 13);
+        x += g.measureText(word).width + 8;
+        if (x > w - 30) break;
+      }
+    }
+    var tex = new THREE.CanvasTexture(cv);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    return tex;
+  }
+
   function destroy() {
     if (!state) return;
     state.disposed = true;
@@ -158,110 +192,104 @@
 
     scene = new THREE.Scene();
     scene.background = null;
-    scene.fog = new THREE.FogExp2(0x05070c, 0.022);
+    scene.fog = new THREE.FogExp2(0x04080b, 0.016);
 
-    camera = new THREE.PerspectiveCamera(58, 1, 0.1, 400);
+    camera = new THREE.PerspectiveCamera(58, 1, 0.1, 500);
 
     clock = new THREE.Clock();
 
-    // 地面网格与压暗用的底板
-    var grid = new THREE.GridHelper(300, 100, 0x1d4a5c, 0x0d2230);
-    grid.material.opacity = 0.75;
-    grid.material.transparent = true;
-    grid.position.y = 0;
-    scene.add(grid);
-
-    // 路面用受光材质，车灯扫过去才有亮斑
+    // 路面：受光材质，车灯扫过去才有亮斑
     var floor = new THREE.Mesh(
       new THREE.PlaneGeometry(300, 300),
-      new THREE.MeshStandardMaterial({ color: 0x05080e, roughness: 0.95, metalness: 0.05 })
+      new THREE.MeshStandardMaterial({ color: 0x04070b, roughness: 0.95, metalness: 0.02 })
     );
     floor.rotation.x = -Math.PI / 2;
     floor.position.y = -0.02;
     scene.add(floor);
 
-    // 远处雾中的立柱
-    var pillarMat = new THREE.MeshStandardMaterial({
-      color: 0x08131c, roughness: 0.9, metalness: 0.15,
-      emissive: 0x0b2734, emissiveIntensity: 0.75
+    var grid = new THREE.GridHelper(300, 120, 0x1a5a52, 0x0a2422);
+    grid.material.opacity = 0.62;
+    grid.material.transparent = true;
+    grid.position.y = 0;
+    scene.add(grid);
+
+    // 两道代码墙，夹出一条峡谷
+    var wallTex = codeTexture(23);
+    var wallTex2 = codeTexture(97);
+    for (var z = -150; z < 60; z += 13) {
+      [-1, 1].forEach(function (side) {
+        var w = 7 + Math.random() * 4;
+        var h = 14 + Math.random() * 22;
+        var d = 9;
+        var x = side * (26 + Math.random() * 7);
+
+        var block = new THREE.Mesh(
+          new THREE.BoxGeometry(w, h, d),
+          new THREE.MeshStandardMaterial({
+            color: 0x050e12, roughness: 0.85, metalness: 0.15,
+            emissive: 0x07181c, emissiveIntensity: 0.6
+          })
+        );
+        block.position.set(x, h / 2, z);
+        scene.add(block);
+
+        var edge = new THREE.LineSegments(
+          new THREE.EdgesGeometry(new THREE.BoxGeometry(w, h, d)),
+          new THREE.LineBasicMaterial({ color: 0x2fd8c4, transparent: true, opacity: 0.4 })
+        );
+        edge.position.copy(block.position);
+        scene.add(edge);
+
+        // 朝向走廊的一面贴代码
+        var face = new THREE.Mesh(
+          new THREE.PlaneGeometry(w * 0.96, h * 0.96),
+          new THREE.MeshBasicMaterial({
+            map: (z % 26 === 0 ? wallTex : wallTex2),
+            transparent: true, opacity: 0.72,
+            blending: THREE.AdditiveBlending, depthWrite: false
+          })
+        );
+        face.position.set(x - side * (w / 2 + 0.02), h / 2, z);
+        face.rotation.y = side > 0 ? -Math.PI / 2 : Math.PI / 2;
+        scene.add(face);
+      });
+    }
+
+    // 地面两侧的导光线
+    [-3.4, 3.4].forEach(function (x) {
+      var rail = new THREE.Mesh(
+        new THREE.BoxGeometry(0.09, 0.03, 320),
+        new THREE.MeshBasicMaterial({ color: 0x1aa89a })
+      );
+      rail.position.set(x, 0.02, -50);
+      scene.add(rail);
     });
-    var edgeMat = new THREE.LineBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.5 });
-    var pillarGroup = new THREE.Group();
-    for (var i = 0; i < 26; i++) {
-      var w = 0.6 + Math.random() * 1.2;
-      var h = 3 + Math.random() * 9;
-      var d = 0.6 + Math.random() * 1.1;
-      var g = new THREE.BoxGeometry(w, h, d);
-      var m = new THREE.Mesh(g, pillarMat);
-      var ex = Math.random() * 160 - 80;
-      var ez = Math.random() * 230 - 120;
-      if (Math.abs(ex) < 16 && Math.abs(ez) < 16) ex += ex >= 0 ? 20 : -20;
-      m.position.set(ex, h / 2, ez);
-      m.rotation.y = Math.random() * Math.PI;
-      pillarGroup.add(m);
-      var edges = new THREE.LineSegments(new THREE.EdgesGeometry(g), edgeMat);
-      edges.position.copy(m.position);
-      edges.rotation.copy(m.rotation);
-      pillarGroup.add(edges);
-    }
-    scene.add(pillarGroup);
 
-    // 悬浮的全息面板
-    var panelMat = new THREE.MeshBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.06 });
-    var panelEdgeMat = new THREE.LineBasicMaterial({ color: 0x8b5cf6, transparent: true, opacity: 0.35 });
-    for (var j = 0; j < 7; j++) {
-      var pw = 6 + Math.random() * 8, ph = 4 + Math.random() * 6;
-      var pg = new THREE.PlaneGeometry(pw, ph);
-      var p = new THREE.Mesh(pg, panelMat);
-      p.position.set(Math.random() * 100 - 50, 8 + Math.random() * 14, -30 - Math.random() * 70);
-      p.rotation.y = (Math.random() - 0.5) * 0.6;
-      scene.add(p);
-      var pe = new THREE.LineSegments(new THREE.EdgesGeometry(pg), panelEdgeMat);
-      pe.position.copy(p.position);
-      pe.rotation.copy(p.rotation);
-      scene.add(pe);
-    }
-
-    // 低速旋转的线框立方体，把中景填满
-    var cubeMat = new THREE.LineBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.22 });
-    var cubeSize = [1.2, 2.4, 1.6, 3.0, 1.4, 2.0];
+    // 悬浮的线框方块，让中景不空
+    var cubeMat = new THREE.LineBasicMaterial({ color: 0x6ef0d5, transparent: true, opacity: 0.32 });
+    var cubeSize = [1.5, 2.4, 1.9, 3.2, 1.7, 2.6];
     var cubes = [];
-    for (var c = 0; c < 9; c++) {
+    for (var c = 0; c < 10; c++) {
       var s = cubeSize[c % cubeSize.length];
       var cg = new THREE.BoxGeometry(s, s, s);
       var cm = new THREE.LineSegments(new THREE.EdgesGeometry(cg), cubeMat);
-      var ca = Math.random() * Math.PI * 2;
-      var cr = 22 + Math.random() * 40;
       cm.position.set(
-        Math.cos(ca) * cr,
-        2 + Math.random() * 12,
-        Math.sin(ca) * cr
+        (Math.random() - 0.5) * 40,
+        4 + Math.random() * 14,
+        -120 + Math.random() * 170
       );
-      cm.userData.spin = (Math.random() - 0.5) * 0.14;
+      cm.userData.spin = (Math.random() - 0.5) * 0.2;
       cubes.push(cm);
       scene.add(cm);
     }
 
-    // 星点
-    var starGeo = new THREE.BufferGeometry();
-    var starPos = new Float32Array(1200 * 3);
-    for (var k = 0; k < 1200; k++) {
-      starPos[k * 3] = (Math.random() - 0.5) * 400;
-      starPos[k * 3 + 1] = Math.random() * 90 + 4;
-      starPos[k * 3 + 2] = (Math.random() - 0.5) * 400;
-    }
-    starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
-    scene.add(new THREE.Points(starGeo, new THREE.PointsMaterial({
-      color: 0x9be7ff, size: 0.55, transparent: true, opacity: 0.7, sizeAttenuation: true
-    })));
-
     // 灯光
-    scene.add(new THREE.HemisphereLight(0x8fd8ff, 0x0b1420, 0.38));
-    var l1 = new THREE.PointLight(0x22d3ee, 1.4, 90);
-    l1.position.set(10, 12, 8);
+    scene.add(new THREE.HemisphereLight(0x7fe6d8, 0x04100e, 0.42));
+    var l1 = new THREE.PointLight(0x22d3ee, 1.5, 90);
+    l1.position.set(10, 14, -10);
     scene.add(l1);
-    var l2 = new THREE.PointLight(0x8b5cf6, 1.1, 90);
-    l2.position.set(-14, 9, -12);
+    var l2 = new THREE.PointLight(0x8b5cf6, 1.0, 90);
+    l2.position.set(-14, 10, 20);
     scene.add(l2);
 
     // 小车
@@ -523,10 +551,6 @@
 
       var spin = carState.speed * dt * 2.2;
       wheels.forEach(function (w) { w.rotation.x -= spin; });
-      cubes.forEach(function (cb) {
-        cb.rotation.y += cb.userData.spin * dt * 6;
-        cb.rotation.x += cb.userData.spin * dt * 2;
-      });
 
       // 相机：跟随 + 鼠标视差
       pointer.x += (pointer.tx - pointer.x) * 0.06;
@@ -568,8 +592,11 @@
       camera.position.copy(camPos);
       camera.lookAt(camLook);
 
-      // 面板轻微漂浮
-      panelMat.opacity = 0.05 + Math.sin(now * 0.0012) * 0.02;
+      // 线框方块缓慢自转，给静态画面一点呼吸感
+      cubes.forEach(function (cb) {
+        cb.rotation.y += cb.userData.spin * dt;
+        cb.rotation.x += cb.userData.spin * dt * 0.5;
+      });
 
       renderer.render(scene, camera);
 

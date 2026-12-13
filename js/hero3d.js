@@ -78,8 +78,11 @@
       var count = 2 + Math.floor(rand() * 5);
       for (var k = 0; k < count; k++) {
         var word = words[Math.floor(rand() * words.length)];
-        var a = 0.22 + rand() * 0.5;
-        g.fillStyle = pal[Math.floor(rand() * pal.length)] + a.toFixed(2) + ')';
+        var a = 0.5 + rand() * 0.5;
+        var color = pal[Math.floor(rand() * pal.length)];
+        g.fillStyle = color + a.toFixed(2) + ')';
+        g.shadowColor = color + '0.9)';
+        g.shadowBlur = 4;
         g.fillText(word, x, 12 + line * 13);
         x += g.measureText(word).width + 8;
         if (x > w - 30) break;
@@ -292,7 +295,7 @@
           new THREE.BoxGeometry(w, h, d),
           new THREE.MeshStandardMaterial({
             color: 0x050e12, roughness: 0.85, metalness: 0.15,
-            emissive: 0x07181c, emissiveIntensity: 0.6
+            emissive: 0x0b3034, emissiveIntensity: 0.6
           })
         );
         block.position.set(x, h / 2, 0);
@@ -318,8 +321,22 @@
         face.rotation.y = side > 0 ? -Math.PI / 2 : Math.PI / 2;
         group.add(face);
 
+        // 代码文字后面的独立发光底板，夜间呈现真正的屏幕背光
+        var backGlow = new THREE.Mesh(
+          new THREE.PlaneGeometry(w * 0.98, h * 0.98),
+          new THREE.MeshBasicMaterial({
+            color: 0x18b7a6, transparent: true, opacity: 0.16,
+            blending: THREE.AdditiveBlending, depthWrite: false,
+            side: THREE.DoubleSide
+          })
+        );
+        backGlow.position.set(x - side * (w / 2 + 0.012), h / 2, 0);
+        backGlow.rotation.copy(face.rotation);
+        group.add(backGlow);
+
         // 每块墙独立控制背光，车开过去后可以单独熄灭
         group.userData.face = face;
+        group.userData.backGlow = backGlow;
         group.userData.edge = edge;
         group.userData.block = block;
         group.userData.glow = tz >= 0 ? 1 : 0;
@@ -589,15 +606,19 @@
       sunLight.position.set(
         carState.pos.x - 25,
         8 + Math.max(0, sunHeight) * 55,
-        carState.pos.z + 75
+        carState.pos.z + Math.cos(angle) * 75
       );
       sunLight.target.position.set(carState.pos.x, 0, carState.pos.z);
       sunLight.intensity = dayLightLevel * 0.85 + twilight * 0.18;
       sunLight.color.copy(dawnSun).lerp(daySun, dayLightLevel);
 
       function placeBody(body, a) {
-        // 固定在道路正前方：从路面下升起，越过天空后再落回道路尽头
-        body.position.set(carState.pos.x, -3 + Math.sin(a) * 50, carState.pos.z + 180);
+        // 从道路正前方升起，经过头顶，最后落向车尾后方的道路
+        body.position.set(
+          carState.pos.x,
+          -3 + Math.sin(a) * 50,
+          carState.pos.z + Math.cos(a) * 180
+        );
         body.material.opacity = THREE.MathUtils.clamp((Math.sin(a) + 0.04) * 4, 0, 1);
       }
       placeBody(sun, angle);
@@ -753,10 +774,12 @@
         var targetGlow = rel < -3 ? 0 : (rel < 3 ? (rel + 3) / 6 : 1);
         var data = tile.userData;
         data.glow += (targetGlow - data.glow) * Math.min(1, dt * 3.6);
-        var lightFactor = 1 - dayLightLevel * 0.25;
-        data.face.material.opacity = (0.012 + data.glow * 0.82) * lightFactor;
-        data.edge.material.opacity = 0.025 + data.glow * 0.4;
-        data.block.material.emissiveIntensity = 0.05 + data.glow * 0.6;
+        var nightGlow = 1 - dayLightLevel;
+        data.face.material.opacity = 0.008 + data.glow * (0.28 + nightGlow * 0.72);
+        data.face.material.color.setScalar(1 + nightGlow * 0.65);
+        data.backGlow.material.opacity = data.glow * nightGlow * 0.2;
+        data.edge.material.opacity = 0.015 + data.glow * (0.12 + nightGlow * 0.5);
+        data.block.material.emissiveIntensity = 0.02 + data.glow * (0.08 + nightGlow * 1.15);
       });
       grid.position.set(
         Math.round(carState.pos.x / 2.5) * 2.5,

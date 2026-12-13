@@ -1,0 +1,168 @@
+/* 3D 首屏样式 */
+
+.h3d {
+  position: relative;
+  width: 100%;
+  height: 84vh;
+  min-height: 520px;
+  max-height: 880px;
+  overflow: hidden;
+  /* 顶部与导航栏同色，快速过渡到夜色，避免出现一条亮色横带 */
+  background:
+    linear-gradient(180deg, #24262d 0%, #16191f 7%, #080b11 18%, #05070c 34%, #05070c 100%);
+  isolation: isolate;
+  margin-top: -1px;
+}
+
+.h3d-stage {
+  position: absolute;
+  inset: 0;
+}
+
+.h3d-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+}
+
+.h3d-driving .h3d-canvas {
+  cursor: grabbing;
+}
+
+/* 细颗粒与扫描线，压住 WebGL 的塑料感 */
+.h3d-grain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.16;
+  background-image:
+    repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.045) 0, rgba(255, 255, 255, 0.045) 1px, transparent 1px, transparent 3px);
+  mix-blend-mode: overlay;
+}
+
+/* 底部与内容区衔接的渐隐 */
+.h3d-fade {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 26%;
+  pointer-events: none;
+  background: linear-gradient(180deg, transparent, rgba(16, 19, 26, 0.92) 65%, rgba(16, 19, 26, 1));
+}
+
+.h3d-ui {
+  position: absolute;
+  left: 0; right: 0;
+  bottom: 12%;
+  /*
+   * 文案靠左，右侧留给小车；宽屏时与正文区分栏对齐
+   */
+  max-width: 620px;
+  margin: 0 auto;
+  padding: 0 26px;
+  pointer-events: none;
+  z-index: 2;
+}
+
+@media screen and (min-width: 1024px) {
+  .h3d-ui {
+    margin: 0;
+    padding-left: 6vw;
+  }
+}
+
+.h3d-kicker {
+  margin: 0 0 10px;
+  font-family: "Cascadia Code", Menlo, Consolas, monospace;
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  color: rgba(155, 231, 255, 0.62);
+  text-transform: uppercase;
+}
+
+.h3d-title {
+  margin: 0 0 12px !important;
+  font-size: clamp(26px, 5vw, 44px) !important;
+  line-height: 1.12 !important;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: #f2f7ff;
+  text-shadow: 0 0 28px rgba(34, 211, 238, 0.22);
+}
+
+.h3d-sub {
+  margin: 0 0 20px;
+  max-width: 520px;
+  font-size: 14px;
+  line-height: 1.85;
+  color: #97a3b4;
+}
+
+.h3d-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  pointer-events: auto;
+}
+
+.h3d-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 18px;
+  border: 1px solid rgba(34, 211, 238, 0.35);
+  border-radius: 2px;
+  background: rgba(34, 211, 238, 0.08);
+  color: #bdefff !important;
+  font-size: 13px;
+  letter-spacing: 0.02em;
+  transition: border-color 0.2s, background 0.2s, transform 0.2s;
+}
+
+.h3d-btn:hover {
+  border-color: rgba(34, 211, 238, 0.9);
+  background: rgba(34, 211, 238, 0.16);
+  transform: translateY(-1px);
+  color: #ffffff !important;
+}
+
+.h3d-hint {
+  font-family: "Cascadia Code", Menlo, Consolas, monospace;
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  color: #6d7a8c;
+}
+
+/* 无 WebGL / 加载失败时的降级：只保留文字与光晕 */
+.h3d-fallback .h3d-stage {
+  display: none;
+}
+
+.h3d-fallback {
+  background:
+    radial-gradient(ellipse at 50% 130%, rgba(34, 211, 238, 0.22), transparent 60%),
+    linear-gradient(180deg, #05070c, #081018);
+}
+
+.h3d-fallback .h3d-ui {
+  bottom: 30%;
+}
+
+/* 移动端：压低高度，隐藏驾驶提示 */
+@media screen and (max-width: 768px) {
+  .h3d { height: 76vh; min-height: 440px; }
+  .h3d-ui { bottom: 12%; padding: 0 20px; }
+  .h3d-hint { display: none; }
+  .h3d-sub { font-size: 13px; margin-bottom: 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .h3d-canvas { cursor: default; }
+}
+
+/* 首屏存在的页面上，把主内容区上边距收一点，视觉上更连贯 */
+.h3d + .section {
+  padding-top: 0.6rem !important;
+}

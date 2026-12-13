@@ -235,8 +235,8 @@
       map: skyTexture('moon'), transparent: true, depthWrite: false, depthTest: false,
       blending: THREE.AdditiveBlending, fog: false
     }));
-    sun.scale.set(24, 24, 1);
-    moon.scale.set(16, 16, 1);
+    sun.scale.set(32, 32, 1);
+    moon.scale.set(20, 20, 1);
     scene.add(sun);
     scene.add(moon);
 
@@ -368,6 +368,9 @@
     var l2 = new THREE.PointLight(0x8b5cf6, 1.0, 90);
     l2.position.set(-14, 10, 20);
     scene.add(l2);
+    var sunLight = new THREE.DirectionalLight(0xffc07a, 0);
+    scene.add(sunLight);
+    scene.add(sunLight.target);
 
     // 小车
     car = new THREE.Group();
@@ -536,53 +539,73 @@
 
     scene.add(car);
 
-    // 90 秒完成一次昼夜循环；从黄昏后的月升开始，约 40 秒后能看到日出
-    var skyPhase = 0.54;
+    // 90 秒完成一次昼夜循环；开场接近日出，几秒后太阳从道路尽头升起
+    var skyPhase = 0.94;
     var dayLightLevel = 0;
+    var skyFocus = 1;
     var nightSky = new THREE.Color(0x02060d);
     var daySky = new THREE.Color(0x31586d);
-    var duskSky = new THREE.Color(0x422232);
+    var duskSky = new THREE.Color(0x572c28);
     var nightFog = new THREE.Color(0x04080b);
     var dayFog = new THREE.Color(0x203b46);
     var nightFloor = new THREE.Color(0x04070b);
     var dayFloor = new THREE.Color(0x172a31);
+    var nightHemi = new THREE.Color(0x7fe6d8);
+    var dayHemi = new THREE.Color(0xc3e4ed);
+    var dawnHemi = new THREE.Color(0xffbd83);
+    var dawnSun = new THREE.Color(0xffa65c);
+    var daySun = new THREE.Color(0xfff1d0);
 
     function updateAtmosphere(dt) {
       skyPhase = (skyPhase + dt / 90) % 1;
       var angle = skyPhase * Math.PI * 2;
+      var moonAngle = angle + Math.PI;
       var sunHeight = Math.sin(angle);
+      var moonHeight = Math.sin(moonAngle);
       dayLightLevel = THREE.MathUtils.smoothstep(sunHeight, -0.16, 0.3);
       var night = 1 - dayLightLevel;
       var twilight = Math.max(0, 1 - Math.abs(sunHeight) / 0.32);
 
-      skyColor.copy(nightSky).lerp(daySky, dayLightLevel).lerp(duskSky, twilight * 0.34);
-      scene.fog.color.copy(nightFog).lerp(dayFog, dayLightLevel).lerp(duskSky, twilight * 0.15);
+      // 只在“升起”阶段把镜头交给道路前方，太阳和月亮使用同一规则
+      function risingFocus(height, a) {
+        if (Math.cos(a) <= 0) return 0;
+        return 1 - THREE.MathUtils.smoothstep(height, 0.16, 0.52);
+      }
+      skyFocus = Math.max(
+        risingFocus(sunHeight, angle),
+        risingFocus(moonHeight, moonAngle)
+      );
+
+      skyColor.copy(nightSky).lerp(daySky, dayLightLevel).lerp(duskSky, twilight * 0.42);
+      scene.fog.color.copy(nightFog).lerp(dayFog, dayLightLevel).lerp(duskSky, twilight * 0.2);
       scene.fog.density = 0.016 - dayLightLevel * 0.0035;
       floorMat.color.copy(nightFloor).lerp(dayFloor, dayLightLevel);
       grid.material.opacity = 0.35 + night * 0.27;
 
       hemi.intensity = 0.34 + dayLightLevel * 0.52;
+      hemi.color.copy(nightHemi).lerp(dayHemi, dayLightLevel).lerp(dawnHemi, twilight * 0.55);
       l1.intensity = 0.25 + night * 1.25;
       l2.intensity = 0.2 + night * 0.8;
+      sunLight.position.set(
+        carState.pos.x - 25,
+        8 + Math.max(0, sunHeight) * 55,
+        carState.pos.z + 75
+      );
+      sunLight.target.position.set(carState.pos.x, 0, carState.pos.z);
+      sunLight.intensity = dayLightLevel * 0.85 + twilight * 0.18;
+      sunLight.color.copy(dawnSun).lerp(daySun, dayLightLevel);
 
       function placeBody(body, a) {
-        // 以镜头前方为天空中央，从左侧升起、右侧落下；车转弯时天体仍在远方
-        var forward = new THREE.Vector3();
-        camera.getWorldDirection(forward);
-        forward.y = 0;
-        if (forward.lengthSq() < 0.001) forward.set(0, 0, 1);
-        forward.normalize();
-        var right = new THREE.Vector3().crossVectors(forward, new THREE.Vector3(0, 1, 0)).normalize();
-        body.position.copy(camera.position)
-          .addScaledVector(forward, 190)
-          .addScaledVector(right, -Math.cos(a) * 80);
-        body.position.y = camera.position.y - 6 + Math.sin(a) * 38;
+        // 固定在道路正前方：从路面下升起，越过天空后再落回道路尽头
+        body.position.set(carState.pos.x, -3 + Math.sin(a) * 50, carState.pos.z + 180);
         body.material.opacity = THREE.MathUtils.clamp((Math.sin(a) + 0.04) * 4, 0, 1);
       }
       placeBody(sun, angle);
-      placeBody(moon, angle + Math.PI);
+      placeBody(moon, moonAngle);
       stars.position.set(carState.pos.x, 0, carState.pos.z);
-      stars.material.opacity = night * 0.72;
+      // 星星跟随月升出现，也随月落、日出慢慢隐去
+      var moonVisibility = THREE.MathUtils.clamp((moonHeight + 0.02) * 3.5, 0, 1);
+      stars.material.opacity = moonVisibility * night * 0.78;
 
       // 白天仍保留灯束，夜晚增强，保证两种光效始终都存在
       var lampPower = 0.35 + night * 0.65;
@@ -758,6 +781,8 @@
       pointer.y += (pointer.ty - pointer.y) * 0.06;
 
       var desired, lookAt;
+      var reading = isReading();
+      var viewFocus = reading ? 1 : skyFocus;
       if (idle) {
         var a = carState.heading + 2.2;
         desired = new THREE.Vector3(
@@ -766,6 +791,23 @@
           carState.pos.z + Math.cos(a) * 11
         );
         lookAt = new THREE.Vector3(carState.pos.x, 1.05, carState.pos.z);
+
+        if (viewFocus > 0) {
+          // 阅读或日月升起时，镜头与车头保持同向，看向远处道路
+          var chaseBack = fwd.clone().multiplyScalar(-11.5);
+          var chaseDesired = new THREE.Vector3(
+            carState.pos.x + chaseBack.x,
+            4.0,
+            carState.pos.z + chaseBack.z
+          );
+          var chaseLook = new THREE.Vector3(
+            carState.pos.x + fwd.x * 26,
+            2.4,
+            carState.pos.z + fwd.z * 26
+          );
+          desired.lerp(chaseDesired, viewFocus);
+          lookAt.lerp(chaseLook, viewFocus);
+        }
       } else {
         var back = fwd.clone().multiplyScalar(-10.5);
         desired = new THREE.Vector3(
@@ -780,14 +822,16 @@
         );
       }
 
-      // 整机左移构图：把车推到画面右侧，左侧留给文案
+      // 普通首屏把车放在右侧；日出、月升和阅读时尽量保持道路居中
       var viewDir = lookAt.clone().sub(desired).normalize();
       var side = new THREE.Vector3().crossVectors(viewDir, new THREE.Vector3(0, 1, 0)).normalize();
       var bias = hasHero ? -4.6 : -3.0;
+      if (reading) bias = 0;
+      else if (idle) bias *= 1 - viewFocus * 0.35;
       desired.addScaledVector(side, bias);
       lookAt.addScaledVector(side, bias);
 
-      var k = idle ? 0.028 : 0.075;
+      var k = reading ? 0.055 : (idle ? 0.032 : 0.075);
       camPos.lerp(desired, k);
       camLook.lerp(lookAt, k * 1.15);
       camera.position.copy(camPos);
@@ -824,9 +868,10 @@
       onPointer: onPointer
     };
 
-    camPos.set(0, 7, 20);
+    camPos.set(carState.pos.x, 4.0, carState.pos.z - 11.5);
+    camLook.set(carState.pos.x, 2.4, carState.pos.z + 26);
     camera.position.copy(camPos);
-    camera.lookAt(0, 1.4, 0);
+    camera.lookAt(camLook);
 
     lastInput = performance.now() - 5000; // 让开场先自己巡航一圈
     tick();

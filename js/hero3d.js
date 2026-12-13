@@ -331,7 +331,7 @@
     car.add(rearLight);
 
     // 大灯：真实的聚光 + 地面光斑 + 车头灯罩
-    var beam = new THREE.SpotLight(0xdcf8ff, 3.4, 62, 0.38, 0.72, 1.55);
+    var beam = new THREE.SpotLight(0xdcf8ff, 6.0, 60, 0.38, 0.7, 1.25);
     beam.position.set(0, 0.95, 1.7);
     beam.target.position.set(0, 0.05, 18);
     car.add(beam);

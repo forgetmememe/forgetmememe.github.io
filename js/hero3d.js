@@ -90,6 +90,34 @@
     return tex;
   }
 
+  // 太阳与月亮都使用本地 canvas 贴图，不额外请求图片资源
+  function skyTexture(kind) {
+    var cv = document.createElement('canvas');
+    cv.width = cv.height = 128;
+    var g = cv.getContext('2d');
+    var rg = g.createRadialGradient(64, 64, 3, 64, 64, 63);
+    if (kind === 'sun') {
+      rg.addColorStop(0, 'rgba(255,252,220,1)');
+      rg.addColorStop(0.24, 'rgba(255,213,128,1)');
+      rg.addColorStop(0.42, 'rgba(255,164,78,0.48)');
+      rg.addColorStop(1, 'rgba(255,132,48,0)');
+    } else {
+      rg.addColorStop(0, 'rgba(242,250,255,1)');
+      rg.addColorStop(0.3, 'rgba(194,222,239,0.96)');
+      rg.addColorStop(0.4, 'rgba(135,187,220,0.28)');
+      rg.addColorStop(1, 'rgba(104,165,215,0)');
+    }
+    g.fillStyle = rg;
+    g.fillRect(0, 0, 128, 128);
+    if (kind === 'moon') {
+      g.fillStyle = 'rgba(86,119,145,0.18)';
+      [[50, 49, 8], [76, 66, 6], [55, 79, 5], [82, 42, 4]].forEach(function (c) {
+        g.beginPath(); g.arc(c[0], c[1], c[2], 0, Math.PI * 2); g.fill();
+      });
+    }
+    return new THREE.CanvasTexture(cv);
+  }
+
   function destroy() {
     if (!state) return;
     state.disposed = true;
@@ -190,17 +218,49 @@
     renderer.setClearAlpha(0);
 
     scene = new THREE.Scene();
-    scene.background = null;
+    scene.background = new THREE.Color(0x03070d);
     scene.fog = new THREE.FogExp2(0x04080b, 0.016);
 
     camera = new THREE.PerspectiveCamera(58, 1, 0.1, 500);
 
     clock = new THREE.Clock();
 
+    // 时间流天空：太阳和月亮沿同一条弧线交替升起、落下
+    var skyColor = scene.background;
+    var sun = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: skyTexture('sun'), transparent: true, depthWrite: false, depthTest: false,
+      blending: THREE.AdditiveBlending, fog: false
+    }));
+    var moon = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: skyTexture('moon'), transparent: true, depthWrite: false, depthTest: false,
+      blending: THREE.AdditiveBlending, fog: false
+    }));
+    sun.scale.set(24, 24, 1);
+    moon.scale.set(16, 16, 1);
+    scene.add(sun);
+    scene.add(moon);
+
+    var starPositions = [];
+    for (var si = 0; si < 360; si++) {
+      var sa = Math.random() * Math.PI * 2;
+      var sr = 170 + Math.random() * 100;
+      starPositions.push(Math.cos(sa) * sr, 25 + Math.random() * 130, Math.sin(sa) * sr);
+    }
+    var starGeometry = new THREE.BufferGeometry();
+    starGeometry.setAttribute('position', new THREE.Float32BufferAttribute(starPositions, 3));
+    var stars = new THREE.Points(starGeometry, new THREE.PointsMaterial({
+      color: 0xb9e5ff, size: 0.72, transparent: true, opacity: 0.7,
+      depthWrite: false, fog: false
+    }));
+    scene.add(stars);
+
     // 路面：受光材质，车灯扫过去才有亮斑
+    var floorMat = new THREE.MeshStandardMaterial({
+      color: 0x04070b, roughness: 0.95, metalness: 0.02
+    });
     var floor = new THREE.Mesh(
       new THREE.PlaneGeometry(4000, 4000),
-      new THREE.MeshStandardMaterial({ color: 0x04070b, roughness: 0.95, metalness: 0.02 })
+      floorMat
     );
     floor.rotation.x = -Math.PI / 2;
     floor.position.y = -0.02;
@@ -258,6 +318,12 @@
         face.rotation.y = side > 0 ? -Math.PI / 2 : Math.PI / 2;
         group.add(face);
 
+        // 每块墙独立控制背光，车开过去后可以单独熄灭
+        group.userData.face = face;
+        group.userData.edge = edge;
+        group.userData.block = block;
+        group.userData.glow = tz >= 0 ? 1 : 0;
+
         scene.add(group);
         tiles.push(group);
       });
@@ -293,8 +359,9 @@
       scene.add(cm);
     }
 
-    // 灯光
-    scene.add(new THREE.HemisphereLight(0x7fe6d8, 0x04100e, 0.42));
+    // 灯光：环境光随时间流变化，青色与紫色只作夜间补光
+    var hemi = new THREE.HemisphereLight(0x7fe6d8, 0x04100e, 0.42);
+    scene.add(hemi);
     var l1 = new THREE.PointLight(0x22d3ee, 1.5, 90);
     l1.position.set(10, 14, -10);
     scene.add(l1);
@@ -368,12 +435,16 @@
     rearLight.position.set(0, 1.1, -3.2);
     car.add(rearLight);
 
-    // 大灯：真实的聚光 + 地面光斑 + 车头灯罩
-    var beam = new THREE.SpotLight(0xdcf8ff, 6.0, 60, 0.38, 0.7, 1.25);
-    beam.position.set(0, 0.95, 1.7);
-    beam.target.position.set(0, 0.05, 18);
-    car.add(beam);
-    car.add(beam.target);
+    // 双大灯：左右各一束真实聚光，分别照亮前方路面
+    var headlights = [];
+    [-0.65, 0.65].forEach(function (x) {
+      var beam = new THREE.SpotLight(0xdcf8ff, 4.8, 60, 0.2, 0.72, 1.25);
+      beam.position.set(x, 0.95, 1.7);
+      beam.target.position.set(x * 3.2, 0.05, 18);
+      car.add(beam);
+      car.add(beam.target);
+      headlights.push(beam);
+    });
 
     // 径向渐变贴图，用来画照在路面上的光池
     function lightTexture() {
@@ -389,29 +460,39 @@
       return new THREE.CanvasTexture(cv);
     }
 
-    var pool = new THREE.Mesh(
-      new THREE.PlaneGeometry(8, 26),
-      new THREE.MeshBasicMaterial({
-        map: lightTexture(), transparent: true, opacity: 0.42,
-        blending: THREE.AdditiveBlending, depthWrite: false
-      })
-    );
-    pool.rotation.x = -Math.PI / 2;
-    pool.position.set(0, 0.03, 13);
-    car.add(pool);
-
-    // 车头前方的体积光锥，让“灯柱”在空中也能看见
-    var coneMat = new THREE.MeshBasicMaterial({
-      color: 0xbfefff, transparent: true, opacity: 0.05,
-      blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide
+    var poolTexture = lightTexture();
+    var lightPools = [];
+    [-1.75, 1.75].forEach(function (x) {
+      var pool = new THREE.Mesh(
+        new THREE.PlaneGeometry(1.9, 25),
+        new THREE.MeshBasicMaterial({
+          map: poolTexture, transparent: true, opacity: 0.36,
+          blending: THREE.AdditiveBlending, depthWrite: false
+        })
+      );
+      pool.rotation.x = -Math.PI / 2;
+      pool.position.set(x, 0.03, 13);
+      car.add(pool);
+      lightPools.push(pool);
     });
-    var cone = new THREE.Mesh(new THREE.ConeGeometry(3.4, 14, 18, 1, true), coneMat);
-    cone.rotation.x = -Math.PI / 2;
-    cone.position.set(0, 0.9, 1.7 + 7);
-    car.add(cone);
+
+    // 两条独立的体积光锥，让左右灯柱在空气中也清晰可见
+    var beamCones = [];
+    var coneGeometry = new THREE.ConeGeometry(1.55, 14, 18, 1, true);
+    [-0.65, 0.65].forEach(function (x) {
+      var cone = new THREE.Mesh(coneGeometry, new THREE.MeshBasicMaterial({
+        color: 0xbfefff, transparent: true, opacity: 0.055,
+        blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide
+      }));
+      cone.rotation.x = -Math.PI / 2;
+      cone.rotation.y = x * 0.32;
+      cone.position.set(x, 0.9, 1.7 + 7);
+      car.add(cone);
+      beamCones.push(cone);
+    });
 
     // 大灯与尾灯
-    var head = new THREE.PointLight(0xd9f7ff, 1.1, 26);
+    var head = new THREE.PointLight(0xd9f7ff, 0.65, 26);
     head.position.set(0, 0.9, 2.1);
     car.add(head);
     var lampGeo = new THREE.SphereGeometry(0.12, 8, 8);
@@ -454,6 +535,62 @@
     car.add(carEdges);
 
     scene.add(car);
+
+    // 90 秒完成一次昼夜循环；从黄昏后的月升开始，约 40 秒后能看到日出
+    var skyPhase = 0.54;
+    var dayLightLevel = 0;
+    var nightSky = new THREE.Color(0x02060d);
+    var daySky = new THREE.Color(0x31586d);
+    var duskSky = new THREE.Color(0x422232);
+    var nightFog = new THREE.Color(0x04080b);
+    var dayFog = new THREE.Color(0x203b46);
+    var nightFloor = new THREE.Color(0x04070b);
+    var dayFloor = new THREE.Color(0x172a31);
+
+    function updateAtmosphere(dt) {
+      skyPhase = (skyPhase + dt / 90) % 1;
+      var angle = skyPhase * Math.PI * 2;
+      var sunHeight = Math.sin(angle);
+      dayLightLevel = THREE.MathUtils.smoothstep(sunHeight, -0.16, 0.3);
+      var night = 1 - dayLightLevel;
+      var twilight = Math.max(0, 1 - Math.abs(sunHeight) / 0.32);
+
+      skyColor.copy(nightSky).lerp(daySky, dayLightLevel).lerp(duskSky, twilight * 0.34);
+      scene.fog.color.copy(nightFog).lerp(dayFog, dayLightLevel).lerp(duskSky, twilight * 0.15);
+      scene.fog.density = 0.016 - dayLightLevel * 0.0035;
+      floorMat.color.copy(nightFloor).lerp(dayFloor, dayLightLevel);
+      grid.material.opacity = 0.35 + night * 0.27;
+
+      hemi.intensity = 0.34 + dayLightLevel * 0.52;
+      l1.intensity = 0.25 + night * 1.25;
+      l2.intensity = 0.2 + night * 0.8;
+
+      function placeBody(body, a) {
+        // 以镜头前方为天空中央，从左侧升起、右侧落下；车转弯时天体仍在远方
+        var forward = new THREE.Vector3();
+        camera.getWorldDirection(forward);
+        forward.y = 0;
+        if (forward.lengthSq() < 0.001) forward.set(0, 0, 1);
+        forward.normalize();
+        var right = new THREE.Vector3().crossVectors(forward, new THREE.Vector3(0, 1, 0)).normalize();
+        body.position.copy(camera.position)
+          .addScaledVector(forward, 190)
+          .addScaledVector(right, -Math.cos(a) * 80);
+        body.position.y = camera.position.y - 6 + Math.sin(a) * 38;
+        body.material.opacity = THREE.MathUtils.clamp((Math.sin(a) + 0.04) * 4, 0, 1);
+      }
+      placeBody(sun, angle);
+      placeBody(moon, angle + Math.PI);
+      stars.position.set(carState.pos.x, 0, carState.pos.z);
+      stars.material.opacity = night * 0.72;
+
+      // 白天仍保留灯束，夜晚增强，保证两种光效始终都存在
+      var lampPower = 0.35 + night * 0.65;
+      headlights.forEach(function (b) { b.intensity = 4.8 * lampPower; });
+      lightPools.forEach(function (p) { p.material.opacity = 0.36 * lampPower; });
+      beamCones.forEach(function (c) { c.material.opacity = 0.075 * lampPower; });
+      head.intensity = 0.25 + night * 0.5;
+    }
 
     function resize() {
       var w = window.innerWidth;
@@ -545,6 +682,7 @@
     function tick() {
       if (!state || state.disposed) return;
       var dt = Math.min(clock ? clock.getDelta() : 0.016, 0.05);
+      updateAtmosphere(dt);
 
       // 车辆运动学
       var steer = (keys.r ? 1 : 0) - (keys.l ? 1 : 0);
@@ -587,6 +725,15 @@
         var rel = tile.position.z - carState.pos.z;
         if (rel < -140) tile.position.z += RING;
         else if (rel > 140) tile.position.z -= RING;
+
+        // 前方代码保持背光，车尾后的代码逐渐熄灭；循环到前方时重新点亮
+        var targetGlow = rel < -3 ? 0 : (rel < 3 ? (rel + 3) / 6 : 1);
+        var data = tile.userData;
+        data.glow += (targetGlow - data.glow) * Math.min(1, dt * 3.6);
+        var lightFactor = 1 - dayLightLevel * 0.25;
+        data.face.material.opacity = (0.012 + data.glow * 0.82) * lightFactor;
+        data.edge.material.opacity = 0.025 + data.glow * 0.4;
+        data.block.material.emissiveIntensity = 0.05 + data.glow * 0.6;
       });
       grid.position.set(
         Math.round(carState.pos.x / 2.5) * 2.5,

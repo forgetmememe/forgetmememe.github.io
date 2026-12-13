@@ -57,6 +57,16 @@ a:hover {
   border-bottom: 1px solid rgba(255, 255, 255, 0.05);
 }
 
+/* 导航内部各块不要各自的底色，否则上下两行会一深一浅 */
+.navbar-brand,
+.navbar-container,
+.navbar-menu,
+.navbar-start,
+.navbar-end,
+.navbar-brand .navbar-item {
+  background-color: transparent !important;
+}
+
 /* 页脚也透明，让场景一直铺到页面最底 */
 footer.footer {
   background-color: rgba(6, 9, 14, 0.7) !important;

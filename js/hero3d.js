@@ -200,7 +200,7 @@
 
     // 路面：受光材质，车灯扫过去才有亮斑
     var floor = new THREE.Mesh(
-      new THREE.PlaneGeometry(300, 300),
+      new THREE.PlaneGeometry(4000, 4000),
       new THREE.MeshStandardMaterial({ color: 0x04070b, roughness: 0.95, metalness: 0.02 })
     );
     floor.rotation.x = -Math.PI / 2;
@@ -213,15 +213,21 @@
     grid.position.y = 0;
     scene.add(grid);
 
-    // 两道代码墙，夹出一条峡谷
+    // 两道代码墙，夹出一条峡谷；每块墙体按车的位置循环复用，所以永远开不到尽头
     var wallTex = codeTexture(23);
     var wallTex2 = codeTexture(97);
-    for (var z = -150; z < 60; z += 13) {
+    var tiles = [];
+    var TILE = 14, RING = 280;
+    for (var ti = 0; ti < 20; ti++) {
+      var tz = -140 + ti * TILE;
       [-1, 1].forEach(function (side) {
         var w = 7 + Math.random() * 4;
         var h = 14 + Math.random() * 22;
         var d = 9;
         var x = side * (26 + Math.random() * 7);
+
+        var group = new THREE.Group();
+        group.position.set(0, 0, tz);
 
         var block = new THREE.Mesh(
           new THREE.BoxGeometry(w, h, d),
@@ -230,39 +236,44 @@
             emissive: 0x07181c, emissiveIntensity: 0.6
           })
         );
-        block.position.set(x, h / 2, z);
-        scene.add(block);
+        block.position.set(x, h / 2, 0);
+        group.add(block);
 
         var edge = new THREE.LineSegments(
           new THREE.EdgesGeometry(new THREE.BoxGeometry(w, h, d)),
           new THREE.LineBasicMaterial({ color: 0x2fd8c4, transparent: true, opacity: 0.4 })
         );
         edge.position.copy(block.position);
-        scene.add(edge);
+        group.add(edge);
 
         // 朝向走廊的一面贴代码
         var face = new THREE.Mesh(
           new THREE.PlaneGeometry(w * 0.96, h * 0.96),
           new THREE.MeshBasicMaterial({
-            map: (z % 26 === 0 ? wallTex : wallTex2),
+            map: (ti % 2 === 0 ? wallTex : wallTex2),
             transparent: true, opacity: 0.72,
             blending: THREE.AdditiveBlending, depthWrite: false
           })
         );
-        face.position.set(x - side * (w / 2 + 0.02), h / 2, z);
+        face.position.set(x - side * (w / 2 + 0.02), h / 2, 0);
         face.rotation.y = side > 0 ? -Math.PI / 2 : Math.PI / 2;
-        scene.add(face);
+        group.add(face);
+
+        scene.add(group);
+        tiles.push(group);
       });
     }
 
-    // 地面两侧的导光线
+    // 地面两侧的导光线：随车分段吸附，看不出接缝
+    var rails = [];
     [-3.4, 3.4].forEach(function (x) {
       var rail = new THREE.Mesh(
-        new THREE.BoxGeometry(0.09, 0.03, 320),
+        new THREE.BoxGeometry(0.09, 0.03, 2000),
         new THREE.MeshBasicMaterial({ color: 0x1aa89a })
       );
-      rail.position.set(x, 0.02, -50);
+      rail.position.set(x, 0.02, 0);
       scene.add(rail);
+      rails.push(rail);
     });
 
     // 悬浮的线框方块，让中景不空
@@ -276,7 +287,7 @@
       cm.position.set(
         (Math.random() - 0.5) * 40,
         4 + Math.random() * 14,
-        -120 + Math.random() * 170
+        -140 + Math.random() * 280
       );
       cm.userData.spin = (Math.random() - 0.5) * 0.2;
       cubes.push(cm);
@@ -513,6 +524,13 @@
 
     var frames = 0, slowFrames = 0;
 
+    function angleDelta(a, b) {
+      var d = (a - b) % (Math.PI * 2);
+      if (d > Math.PI) d -= Math.PI * 2;
+      if (d < -Math.PI) d += Math.PI * 2;
+      return d;
+    }
+
     function tick() {
       if (!state || state.disposed) return;
       var dt = Math.min(clock ? clock.getDelta() : 0.016, 0.05);
@@ -521,12 +539,15 @@
       var steer = (keys.r ? 1 : 0) - (keys.l ? 1 : 0);
       var throttle = keys.t ? 1 : (keys.b ? -1 : 0);
       var now = performance.now();
-      var idle = (now - lastInput > 2600) && Math.abs(carState.speed) < 0.6;
+      // 只看“有没有人操作”，不看车速：之前把车速当前提，会在 0.6 上下反复切换，看着像抖
+      var idle = (now - lastInput) > 2600;
 
       if (idle) {
         // 无人操作时缓慢巡航，车灯一路扫过地面
         idleAngle += dt * 0.17;
-        carState.heading = idleAngle + Math.sin(idleAngle * 0.8) * 0.55;
+        var cruise = idleAngle + Math.sin(idleAngle * 0.8) * 0.55;
+        // 从手动驾驶切回来时平滑过渡，不要一下子掰车头
+        carState.heading += angleDelta(cruise, carState.heading) * Math.min(1, dt * 2.2);
         carState.speed += (4.2 - carState.speed) * dt * 0.9;
       } else {
         var grip = Math.min(1, Math.abs(carState.speed) / 4);
@@ -539,12 +560,28 @@
       var fwd = new THREE.Vector3(Math.sin(carState.heading), 0, Math.cos(carState.heading));
       carState.pos.addScaledVector(fwd, carState.speed * dt);
 
-      // 场景边界回绕，保证不会开出网格
-      var lim = 120;
-      if (carState.pos.x > lim) carState.pos.x = -lim;
-      if (carState.pos.x < -lim) carState.pos.x = lim;
-      if (carState.pos.z > lim) carState.pos.z = -lim;
-      if (carState.pos.z < -lim) carState.pos.z = lim;
+      // 横向留在峡谷里，纵向交给循环，开多久都不会到头
+      var limX = 20;
+      if (carState.pos.x > limX) { carState.pos.x = limX; carState.speed *= 0.6; }
+      if (carState.pos.x < -limX) { carState.pos.x = -limX; carState.speed *= 0.6; }
+
+      // 峡谷墙体按车位置环形复用；网格按 2.5 的格子吸附，看不出漂移
+      tiles.forEach(function (tile) {
+        var rel = tile.position.z - carState.pos.z;
+        if (rel < -140) tile.position.z += RING;
+        else if (rel > 140) tile.position.z -= RING;
+      });
+      grid.position.set(
+        Math.round(carState.pos.x / 2.5) * 2.5,
+        0,
+        Math.round(carState.pos.z / 2.5) * 2.5
+      );
+      rails.forEach(function (r) { r.position.z = Math.round(carState.pos.z / 10) * 10; });
+      cubes.forEach(function (cb) {
+        var relZ = cb.position.z - carState.pos.z;
+        if (relZ < -140) cb.position.z += 280;
+        else if (relZ > 140) cb.position.z -= 280;
+      });
 
       car.position.copy(carState.pos);
       car.rotation.y = carState.heading;

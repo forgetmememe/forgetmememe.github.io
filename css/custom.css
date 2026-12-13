@@ -1,0 +1,98 @@
+/* 自定义样式：在 Icarus 深色底上把主色换成青蓝系，并收紧卡片观感
+   通过 scripts/inject-custom.js 注入到 head_end，不依赖主题的 stylus 编译 */
+
+:root {
+  --accent: #4dd8ee;
+  --accent-strong: #22d3ee;
+  --accent-soft: rgba(34, 211, 238, 0.14);
+  --violet: #a78bfa;
+}
+
+/* 全局链接 */
+a {
+  color: var(--accent);
+}
+a:hover {
+  color: var(--accent-strong);
+}
+
+/* 顶部导航：当前项与悬停反馈 */
+.navbar-item.is-active,
+.navbar-item:hover {
+  color: var(--accent-strong) !important;
+  background-color: var(--accent-soft) !important;
+}
+.navbar-item.is-active::after {
+  background-color: var(--accent-strong);
+}
+
+/* 按钮（关注我 / 阅读更多 / 回到顶部） */
+.button.is-link,
+.button.is-info,
+.button.is-primary {
+  background-color: #12303a;
+  border-color: #1d4b57;
+  color: var(--accent);
+}
+.button.is-link:hover,
+.button.is-info:hover,
+.button.is-primary:hover {
+  background-color: #17404d;
+  border-color: var(--accent-strong);
+  color: #eafcff;
+}
+
+/* 侧栏小标题 */
+.widget .menu-label,
+.widget .card-header-title {
+  color: #cdd3dc;
+  letter-spacing: 0.04em;
+}
+
+/* 分类/标签计数与徽章 */
+.tag.is-link,
+.tag.is-info {
+  background-color: var(--accent-soft);
+  color: var(--accent);
+}
+
+/* 正文：行内代码与粗体强调 */
+.article .content code {
+  background-color: rgba(167, 139, 250, 0.14);
+  color: #d8c9ff;
+}
+.article .content strong {
+  color: #eef2f7;
+}
+
+/* 标题：给二级标题一条青色引导线，长文里更好定位 */
+.article .content h2 {
+  border-left: 3px solid var(--accent-strong);
+  padding-left: 0.6em;
+  margin-left: -0.6em;
+}
+
+/* 引用块 */
+.article .content blockquote {
+  border-left: 3px solid var(--violet);
+  background-color: rgba(167, 139, 250, 0.07);
+}
+
+/* 表格：与技术文档对齐 */
+.article .content table th {
+  background-color: rgba(34, 211, 238, 0.08);
+  color: #dbe3ec;
+}
+
+/* 选中文字 */
+::selection {
+  background: rgba(34, 211, 238, 0.3);
+  color: #ffffff;
+}
+
+/* 兜底：如主题仍渲染 Cookie 提示，直接隐藏（本站未接入任何第三方统计） */
+.cookieconsent,
+#cookieconsent,
+.cc-window {
+  display: none !important;
+}

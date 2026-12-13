@@ -352,14 +352,14 @@
     }
 
     var pool = new THREE.Mesh(
-      new THREE.PlaneGeometry(6.5, 22),
+      new THREE.PlaneGeometry(8, 26),
       new THREE.MeshBasicMaterial({
-        map: lightTexture(), transparent: true, opacity: 0.26,
+        map: lightTexture(), transparent: true, opacity: 0.42,
         blending: THREE.AdditiveBlending, depthWrite: false
       })
     );
     pool.rotation.x = -Math.PI / 2;
-    pool.position.set(0, 0.03, 11);
+    pool.position.set(0, 0.03, 13);
     car.add(pool);
 
     // 车头前方的体积光锥，让“灯柱”在空中也能看见

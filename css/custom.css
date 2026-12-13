@@ -6,8 +6,41 @@
   --accent-strong: #22d3ee;
   --accent-soft: rgba(34, 211, 238, 0.14);
   --violet: #a78bfa;
+  --panel: rgba(10, 14, 21, 0.72);
 }
 
+/* 3D 场景铺在页面底下，所以 body 要让位给 html 的底色 */
+html {
+  background-color: #060910;
+}
+body {
+  background-color: transparent !important;
+}
+
+/* 正文、页脚、首页首屏都压在背景层之上 */
+section.section,
+footer.footer,
+.h3d {
+  position: relative;
+  z-index: 1;
+}
+
+/* 卡片半透明，能透出后面的场景与车灯 */
+.card {
+  background-color: var(--panel) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(120%);
+  backdrop-filter: blur(12px) saturate(120%);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+.card-content,
+.card-footer {
+  background-color: transparent !important;
+}
+
+/* 正文区整块保持透明，别用不透明底色压掉场景 */
+.section {
+  background-color: transparent !important;
+}
 /* 全局链接 */
 a {
   color: var(--accent);
@@ -18,10 +51,17 @@ a:hover {
 
 /* 顶部导航：与 3D 首屏同色系，避免出现一条亮色横条 */
 .navbar-main {
-  background-color: rgba(9, 12, 18, 0.9) !important;
-  -webkit-backdrop-filter: saturate(150%) blur(12px);
-  backdrop-filter: saturate(150%) blur(12px);
+  background-color: rgba(7, 10, 16, 0.55) !important;
+  -webkit-backdrop-filter: saturate(150%) blur(16px);
+  backdrop-filter: saturate(150%) blur(16px);
   border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+/* 页脚也透明，让场景一直铺到页面最底 */
+footer.footer {
+  background-color: rgba(6, 9, 14, 0.7) !important;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
 }
 
 /* 顶部导航：当前项与悬停反馈 */

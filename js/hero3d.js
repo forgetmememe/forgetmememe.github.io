@@ -66,61 +66,75 @@
     document.removeEventListener('pointermove', state.onPointer);
     if (state.renderer) {
       state.renderer.dispose();
-      if (state.renderer.domElement && state.renderer.domElement.parentNode) {
-        state.renderer.domElement.parentNode.removeChild(state.renderer.domElement);
-      }
     }
     if (state.root && state.root.parentNode) state.root.parentNode.removeChild(state.root);
+    if (state.bg && state.bg.parentNode) state.bg.parentNode.removeChild(state.bg);
     state = null;
   }
 
   function build() {
-    if (!isHome() || document.getElementById(HERO_ID)) return;
+    if (document.getElementById('h3d-bg')) return;
 
-    var root = document.createElement('section');
-    root.id = HERO_ID;
-    root.className = 'h3d';
+    // 全站背景层：fixed 铺满视口，内容从它上面滚过去
+    var bg = document.createElement('div');
+    bg.id = 'h3d-bg';
+    bg.className = 'h3d-bg';
+    bg.innerHTML =
+      '<canvas class="h3d-canvas"></canvas>' +
+      '<div class="h3d-grain"></div>';
+    document.body.insertBefore(bg, document.body.firstChild);
 
-    var name = siteName();
-    root.innerHTML =
-      '<div class="h3d-stage"><canvas class="h3d-canvas"></canvas></div>' +
-      '<div class="h3d-grain"></div>' +
-      '<div class="h3d-ui">' +
-        '<p class="h3d-kicker">PERSONAL KNOWLEDGE BASE</p>' +
-        '<h1 class="h3d-title"></h1>' +
-        '<p class="h3d-sub">技术知识积累与复盘 —— 把跑通过一遍的东西，写成下次能复现的步骤。</p>' +
-        '<div class="h3d-actions">' +
-          '<a class="h3d-btn" href="#h3d-skip">直接读笔记 ↓</a>' +
-          '<span class="h3d-hint">方向键 / WASD 驾驶 · 拖动鼠标转向</span>' +
-        '</div>' +
-      '</div>' +
-      '<div class="h3d-fade"></div>';
+    // 首页额外盖一层文案，其他页面只做背景
+    var root = null;
+    if (isHome()) {
+      root = document.createElement('section');
+      root.id = HERO_ID;
+      root.className = 'h3d';
 
-    root.querySelector('.h3d-title').textContent = name;
+      var name = siteName();
+      root.innerHTML =
+        '<div class="h3d-ui">' +
+          '<p class="h3d-kicker">PERSONAL KNOWLEDGE BASE</p>' +
+          '<h1 class="h3d-title"></h1>' +
+          '<p class="h3d-sub">技术知识积累与复盘 —— 把跑通过一遍的东西，写成下次能复现的步骤。</p>' +
+          '<div class="h3d-actions">' +
+            '<a class="h3d-btn" href="#h3d-skip">直接读笔记 ↓</a>' +
+            '<span class="h3d-hint">方向键 / WASD 驾驶 · 拖动鼠标转向</span>' +
+          '</div>' +
+        '</div>';
 
-    var anchor = document.querySelector('section.section') || document.body.firstChild;
-    document.body.insertBefore(root, anchor);
+      root.querySelector('.h3d-title').textContent = name;
 
-    var skip = document.createElement('div');
-    skip.id = 'h3d-skip';
-    anchor.parentNode.insertBefore(skip, anchor);
-    skip.style.cssText = 'height:1px;margin-top:-1px;';
+      var anchor = document.querySelector('section.section') || document.body.lastChild;
+      document.body.insertBefore(root, anchor);
+
+      var skip = document.createElement('div');
+      skip.id = 'h3d-skip';
+      skip.style.cssText = 'height:1px;margin-top:-1px;';
+      anchor.parentNode.insertBefore(skip, anchor);
+    }
 
     if (!supportsWebGL()) {
-      root.classList.add('h3d-fallback');
+      if (root) root.classList.add('h3d-fallback');
+      bg.classList.add('h3d-bg-fallback');
       return;
     }
 
     loadThree(function (err) {
-      if (err) { root.classList.add('h3d-fallback'); return; }
-      if (!document.body.contains(root)) return;
-      start(root);
+      if (err) {
+        if (root) root.classList.add('h3d-fallback');
+        bg.classList.add('h3d-bg-fallback');
+        return;
+      }
+      if (!document.body.contains(bg)) return;
+      start(root, bg);
     });
   }
 
-  function start(root) {
+  function start(root, bg) {
     var THREE = window.THREE;
-    var canvas = root.querySelector('.h3d-canvas');
+    var canvas = bg.querySelector('.h3d-canvas');
+    var hasHero = !!root;
     var renderer, scene, camera, car, wheels = [], clock;
     var keys = { t: 0, b: 0, l: 0, r: 0 };
     var carState = { heading: 0, speed: 0, pos: new THREE.Vector3(0, 0, 0) };
@@ -133,12 +147,13 @@
     try {
       renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
     } catch (e) {
-      root.classList.add('h3d-fallback');
+      if (root) root.classList.add('h3d-fallback');
+      bg.classList.add('h3d-bg-fallback');
       return;
     }
 
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.8));
-    renderer.setSize(canvas.clientWidth || root.clientWidth, root.clientHeight || 600, false);
+    renderer.setSize(window.innerWidth, window.innerHeight, false);
     renderer.setClearAlpha(0);
 
     scene = new THREE.Scene();
@@ -156,9 +171,10 @@
     grid.position.y = 0;
     scene.add(grid);
 
+    // 路面用受光材质，车灯扫过去才有亮斑
     var floor = new THREE.Mesh(
       new THREE.PlaneGeometry(300, 300),
-      new THREE.MeshBasicMaterial({ color: 0x04060a })
+      new THREE.MeshStandardMaterial({ color: 0x05080e, roughness: 0.95, metalness: 0.05 })
     );
     floor.rotation.x = -Math.PI / 2;
     floor.position.y = -0.02;
@@ -240,7 +256,7 @@
     })));
 
     // 灯光
-    scene.add(new THREE.HemisphereLight(0x8fd8ff, 0x0b1420, 0.55));
+    scene.add(new THREE.HemisphereLight(0x8fd8ff, 0x0b1420, 0.38));
     var l1 = new THREE.PointLight(0x22d3ee, 1.4, 90);
     l1.position.set(10, 12, 8);
     scene.add(l1);
@@ -314,9 +330,51 @@
     rearLight.position.set(0, 1.1, -3.2);
     car.add(rearLight);
 
+    // 大灯：真实的聚光 + 地面光斑 + 车头灯罩
+    var beam = new THREE.SpotLight(0xdcf8ff, 2.6, 42, 0.36, 0.55, 1.3);
+    beam.position.set(0, 0.95, 1.7);
+    beam.target.position.set(0, 0.05, 18);
+    car.add(beam);
+    car.add(beam.target);
+
+    // 径向渐变贴图，用来画照在路面上的光池
+    function lightTexture() {
+      var cv = document.createElement('canvas');
+      cv.width = cv.height = 128;
+      var g2d = cv.getContext('2d');
+      var rg = g2d.createRadialGradient(64, 64, 3, 64, 64, 64);
+      rg.addColorStop(0, 'rgba(236,252,255,1)');
+      rg.addColorStop(0.38, 'rgba(198,240,255,0.55)');
+      rg.addColorStop(1, 'rgba(198,240,255,0)');
+      g2d.fillStyle = rg;
+      g2d.fillRect(0, 0, 128, 128);
+      return new THREE.CanvasTexture(cv);
+    }
+
+    var pool = new THREE.Mesh(
+      new THREE.PlaneGeometry(6.5, 22),
+      new THREE.MeshBasicMaterial({
+        map: lightTexture(), transparent: true, opacity: 0.26,
+        blending: THREE.AdditiveBlending, depthWrite: false
+      })
+    );
+    pool.rotation.x = -Math.PI / 2;
+    pool.position.set(0, 0.03, 11);
+    car.add(pool);
+
+    // 车头前方的体积光锥，让“灯柱”在空中也能看见
+    var coneMat = new THREE.MeshBasicMaterial({
+      color: 0xbfefff, transparent: true, opacity: 0.05,
+      blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide
+    });
+    var cone = new THREE.Mesh(new THREE.ConeGeometry(3.4, 14, 18, 1, true), coneMat);
+    cone.rotation.x = -Math.PI / 2;
+    cone.position.set(0, 0.9, 1.7 + 7);
+    car.add(cone);
+
     // 大灯与尾灯
-    var head = new THREE.PointLight(0xd9f7ff, 1.6, 42);
-    head.position.set(0, 0.9, 2.2);
+    var head = new THREE.PointLight(0xd9f7ff, 1.1, 26);
+    head.position.set(0, 0.9, 2.1);
     car.add(head);
     var lampGeo = new THREE.SphereGeometry(0.12, 8, 8);
     [-0.65, 0.65].forEach(function (x) {
@@ -360,8 +418,8 @@
     scene.add(car);
 
     function resize() {
-      var w = root.clientWidth || window.innerWidth;
-      var h = root.clientHeight || window.innerHeight;
+      var w = window.innerWidth;
+      var h = window.innerHeight;
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.8));
       renderer.setSize(w, h, false);
       camera.aspect = w / Math.max(h, 1);
@@ -387,6 +445,7 @@
     }
 
     function onPointer(e) {
+      if (!root) return;
       var r = root.getBoundingClientRect();
       if (e.clientY < r.top || e.clientY > r.bottom) return;
       var nx = ((e.clientX - r.left) / Math.max(r.width, 1)) * 2 - 1;
@@ -402,6 +461,7 @@
     }
 
     function onDown(e) {
+      if (!root || (e.target && e.target.closest && e.target.closest('a, button')) ) return;
       pointer.dragging = true;
       pointer.lastX = e.clientX;
       root.classList.add('h3d-driving');
@@ -411,13 +471,15 @@
       keys.t = 0;
     }
 
-    canvas.addEventListener('pointerdown', onDown);
+    if (root) {
+      root.addEventListener('pointerdown', onDown);
+      root.addEventListener('touchstart', function (e) { e.preventDefault(); }, { passive: false });
+    }
     window.addEventListener('pointerup', onUp);
     window.addEventListener('resize', resize);
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('keyup', onKeyUp);
     document.addEventListener('pointermove', onPointer);
-    root.addEventListener('touchstart', function (e) { e.preventDefault(); }, { passive: false });
 
     resize();
 
@@ -434,10 +496,10 @@
       var idle = (now - lastInput > 2600) && Math.abs(carState.speed) < 0.6;
 
       if (idle) {
-        // 无人操作时缓慢巡航，像作品集的开场动画
-        idleAngle += dt * 0.16;
-        carState.heading = idleAngle + Math.sin(idleAngle * 0.8) * 0.5;
-        carState.speed += (3.4 - carState.speed) * dt * 0.9;
+        // 无人操作时缓慢巡航，车灯一路扫过地面
+        idleAngle += dt * 0.17;
+        carState.heading = idleAngle + Math.sin(idleAngle * 0.8) * 0.55;
+        carState.speed += (4.2 - carState.speed) * dt * 0.9;
       } else {
         var grip = Math.min(1, Math.abs(carState.speed) / 4);
         carState.heading += steer * dt * 2.0 * (0.35 + grip * 0.9);
@@ -496,7 +558,7 @@
       // 整机左移构图：把车推到画面右侧，左侧留给文案
       var viewDir = lookAt.clone().sub(desired).normalize();
       var side = new THREE.Vector3().crossVectors(viewDir, new THREE.Vector3(0, 1, 0)).normalize();
-      var bias = -4.6;
+      var bias = hasHero ? -4.6 : -3.0;
       desired.addScaledVector(side, bias);
       lookAt.addScaledVector(side, bias);
 
@@ -524,6 +586,7 @@
 
     state = {
       root: root,
+      bg: bg,
       renderer: renderer,
       raf: 0,
       disposed: false,

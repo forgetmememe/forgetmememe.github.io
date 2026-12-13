@@ -176,7 +176,6 @@
     var pointer = { x: 0, y: 0, tx: 0, ty: 0, dragging: false, lastX: 0 };
     var camPos = new THREE.Vector3(0, 6, 16);
     var camLook = new THREE.Vector3(0, 1, 0);
-    var idleAngle = 0;
 
     try {
       renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
@@ -465,13 +464,25 @@
       camera.updateProjectionMatrix();
     }
 
+    function isReading() {
+      // 非首页始终按阅读处理；首页滚过首屏的 35% 后也交还给自动巡航。
+      if (!hasHero || !root) return true;
+      return window.scrollY > Math.max(160, root.offsetHeight * 0.35);
+    }
+
     function onKeyDown(e) {
       var c = e.keyCode;
+      if (c !== 38 && c !== 87 && c !== 40 && c !== 83 &&
+          c !== 37 && c !== 65 && c !== 39 && c !== 68) return;
+      // 阅读时方向键 / WASD 不接管车辆，避免按 ↓ 看正文却把车开偏。
+      if (isReading()) {
+        keys.t = keys.b = keys.l = keys.r = 0;
+        return;
+      }
       if (c === 38 || c === 87) keys.t = 1;
       else if (c === 40 || c === 83) keys.b = 1;
       else if (c === 37 || c === 65) keys.l = 1;
       else if (c === 39 || c === 68) keys.r = 1;
-      else return;
       lastInput = performance.now();
     }
 
@@ -540,15 +551,21 @@
       var throttle = keys.t ? 1 : (keys.b ? -1 : 0);
       var now = performance.now();
       // 只看“有没有人操作”，不看车速：之前把车速当前提，会在 0.6 上下反复切换，看着像抖
-      var idle = (now - lastInput) > 2600;
+      // 阅读正文时立即自动巡航；首屏则在停止操作 2.6 秒后接管。
+      var idle = isReading() || (now - lastInput) > 2600;
 
       if (idle) {
-        // 无人操作时缓慢巡航，车灯一路扫过地面
-        idleAngle += dt * 0.17;
-        var cruise = idleAngle + Math.sin(idleAngle * 0.8) * 0.55;
-        // 从手动驾驶切回来时平滑过渡，不要一下子掰车头
-        carState.heading += angleDelta(cruise, carState.heading) * Math.min(1, dt * 2.2);
-        carState.speed += (4.2 - carState.speed) * dt * 0.9;
+        // 无人操作或阅读正文时：柔和回到路中央，随后沿 +Z 方向匀速直行。
+        // 用偏离中心的距离计算目标航向；接近中心后固定为 0，不再左右画弧。
+        var cruiseHeading = Math.abs(carState.pos.x) < 0.025
+          ? 0
+          : Math.atan2(-carState.pos.x * 0.38, 4.2);
+        carState.heading += angleDelta(cruiseHeading, carState.heading) * Math.min(1, dt * 3.2);
+        if (Math.abs(carState.pos.x) < 0.025) {
+          carState.pos.x = 0;
+          carState.heading += angleDelta(0, carState.heading) * Math.min(1, dt * 4.0);
+        }
+        carState.speed += (4.2 - carState.speed) * Math.min(1, dt * 1.4);
       } else {
         var grip = Math.min(1, Math.abs(carState.speed) / 4);
         carState.heading += steer * dt * 2.0 * (0.35 + grip * 0.9);

@@ -172,9 +172,9 @@
     var edgeMat = new THREE.LineBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.5 });
     var pillarGroup = new THREE.Group();
     for (var i = 0; i < 26; i++) {
-      var w = 1 + Math.random() * 2.2;
-      var h = 3 + Math.random() * 12;
-      var d = 1 + Math.random() * 2;
+      var w = 0.6 + Math.random() * 1.2;
+      var h = 3 + Math.random() * 9;
+      var d = 0.6 + Math.random() * 1.1;
       var g = new THREE.BoxGeometry(w, h, d);
       var m = new THREE.Mesh(g, pillarMat);
       var ex = Math.random() * 160 - 80;
@@ -204,6 +204,26 @@
       pe.position.copy(p.position);
       pe.rotation.copy(p.rotation);
       scene.add(pe);
+    }
+
+    // 低速旋转的线框立方体，把中景填满
+    var cubeMat = new THREE.LineBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.22 });
+    var cubeSize = [1.2, 2.4, 1.6, 3.0, 1.4, 2.0];
+    var cubes = [];
+    for (var c = 0; c < 9; c++) {
+      var s = cubeSize[c % cubeSize.length];
+      var cg = new THREE.BoxGeometry(s, s, s);
+      var cm = new THREE.LineSegments(new THREE.EdgesGeometry(cg), cubeMat);
+      var ca = Math.random() * Math.PI * 2;
+      var cr = 22 + Math.random() * 40;
+      cm.position.set(
+        Math.cos(ca) * cr,
+        2 + Math.random() * 12,
+        Math.sin(ca) * cr
+      );
+      cm.userData.spin = (Math.random() - 0.5) * 0.14;
+      cubes.push(cm);
+      scene.add(cm);
     }
 
     // 星点
@@ -241,10 +261,21 @@
 
     var cabin = new THREE.Mesh(
       new THREE.BoxGeometry(1.55, 0.5, 1.6),
-      new THREE.MeshStandardMaterial({ color: 0x2b6f86, roughness: 0.15, metalness: 0.5, emissive: 0x0d3038 })
+      new THREE.MeshStandardMaterial({
+        color: 0x060d13, roughness: 0.08, metalness: 0.9,
+        emissive: 0x081a22, emissiveIntensity: 1
+      })
     );
     cabin.position.set(0, 1.14, -0.2);
     car.add(cabin);
+
+    // 座舱轮廓，让玻璃罩在夜色里也能看清
+    var cabinEdges = new THREE.LineSegments(
+      new THREE.EdgesGeometry(new THREE.BoxGeometry(1.57, 0.52, 1.62)),
+      new THREE.LineBasicMaterial({ color: 0x7fe9fb, transparent: true, opacity: 0.5 })
+    );
+    cabinEdges.position.copy(cabin.position);
+    car.add(cabinEdges);
 
     var stripe = new THREE.Mesh(
       new THREE.BoxGeometry(0.13, 0.06, 3.4),
@@ -430,6 +461,10 @@
 
       var spin = carState.speed * dt * 2.2;
       wheels.forEach(function (w) { w.rotation.x -= spin; });
+      cubes.forEach(function (cb) {
+        cb.rotation.y += cb.userData.spin * dt * 6;
+        cb.rotation.x += cb.userData.spin * dt * 2;
+      });
 
       // 相机：跟随 + 鼠标视差
       pointer.x += (pointer.tx - pointer.x) * 0.06;
@@ -439,16 +474,16 @@
       if (idle) {
         var a = carState.heading + 2.2;
         desired = new THREE.Vector3(
-          carState.pos.x + Math.sin(a) * 13.5,
-          5.2,
-          carState.pos.z + Math.cos(a) * 13.5
+          carState.pos.x + Math.sin(a) * 11,
+          3.3,
+          carState.pos.z + Math.cos(a) * 11
         );
-        lookAt = new THREE.Vector3(carState.pos.x, 1.2, carState.pos.z);
+        lookAt = new THREE.Vector3(carState.pos.x, 1.05, carState.pos.z);
       } else {
-        var back = fwd.clone().multiplyScalar(-12.5);
+        var back = fwd.clone().multiplyScalar(-10.5);
         desired = new THREE.Vector3(
           carState.pos.x + back.x + pointer.x * 3.2,
-          4.9 + pointer.y * 1.4,
+          3.2 + pointer.y * 1.4,
           carState.pos.z + back.z
         );
         lookAt = new THREE.Vector3(

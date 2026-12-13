@@ -16,6 +16,14 @@ a:hover {
   color: var(--accent-strong);
 }
 
+/* 顶部导航：与 3D 首屏同色系，避免出现一条亮色横条 */
+.navbar-main {
+  background-color: rgba(9, 12, 18, 0.9) !important;
+  -webkit-backdrop-filter: saturate(150%) blur(12px);
+  backdrop-filter: saturate(150%) blur(12px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
 /* 顶部导航：当前项与悬停反馈 */
 .navbar-item.is-active,
 .navbar-item:hover {

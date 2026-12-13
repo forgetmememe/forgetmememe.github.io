@@ -93,31 +93,124 @@
     return tex;
   }
 
-  // 太阳与月亮都使用本地 canvas 贴图，不额外请求图片资源
+  // 天体全部使用本地 canvas 贴图，不额外请求图片资源
   function skyTexture(kind) {
     var cv = document.createElement('canvas');
-    cv.width = cv.height = 128;
-    var g = cv.getContext('2d');
-    var rg = g.createRadialGradient(64, 64, 3, 64, 64, 63);
     if (kind === 'sun') {
+      cv.width = cv.height = 128;
+      var sg = cv.getContext('2d');
+      var rg = sg.createRadialGradient(64, 64, 3, 64, 64, 63);
       rg.addColorStop(0, 'rgba(255,252,220,1)');
       rg.addColorStop(0.24, 'rgba(255,213,128,1)');
       rg.addColorStop(0.42, 'rgba(255,164,78,0.48)');
       rg.addColorStop(1, 'rgba(255,132,48,0)');
+      sg.fillStyle = rg;
+      sg.fillRect(0, 0, 128, 128);
+      return new THREE.CanvasTexture(cv);
+    }
+
+    // 高清月球：独立月盘、表面颗粒、陨石坑阴影与坑缘高光
+    cv.width = cv.height = 512;
+    var g = cv.getContext('2d');
+    var halo = g.createRadialGradient(256, 256, 165, 256, 256, 250);
+    halo.addColorStop(0, 'rgba(158,205,235,0.34)');
+    halo.addColorStop(0.55, 'rgba(122,181,222,0.15)');
+    halo.addColorStop(1, 'rgba(104,165,215,0)');
+    g.fillStyle = halo;
+    g.fillRect(0, 0, 512, 512);
+
+    var disk = g.createRadialGradient(205, 170, 25, 256, 256, 215);
+    disk.addColorStop(0, '#f3f5e9');
+    disk.addColorStop(0.52, '#c5d1d1');
+    disk.addColorStop(0.84, '#8da3ad');
+    disk.addColorStop(1, '#526b7a');
+    g.fillStyle = disk;
+    g.beginPath(); g.arc(256, 256, 190, 0, Math.PI * 2); g.fill();
+
+    g.save();
+    g.beginPath(); g.arc(256, 256, 188, 0, Math.PI * 2); g.clip();
+    var seed = 731;
+    function rand() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+
+    // 细小表面颗粒，避免放大后月盘过于光滑
+    for (var i = 0; i < 620; i++) {
+      var a = rand() * Math.PI * 2;
+      var d = Math.sqrt(rand()) * 184;
+      var px = 256 + Math.cos(a) * d;
+      var py = 256 + Math.sin(a) * d;
+      g.fillStyle = rand() > 0.48 ? 'rgba(255,255,244,0.055)' : 'rgba(30,54,66,0.06)';
+      g.beginPath(); g.arc(px, py, 0.7 + rand() * 2.2, 0, Math.PI * 2); g.fill();
+    }
+
+    var craters = [[178, 190, 31], [320, 290, 43], [215, 338, 24], [315, 155, 18], [132, 278, 16]];
+    for (var ci = 0; ci < 30; ci++) {
+      var ca = rand() * Math.PI * 2;
+      var cd = Math.sqrt(rand()) * 145;
+      craters.push([256 + Math.cos(ca) * cd, 256 + Math.sin(ca) * cd, 5 + rand() * 15]);
+    }
+    craters.forEach(function (c) {
+      var x = c[0], y = c[1], r = c[2];
+      g.fillStyle = 'rgba(38,59,69,0.24)';
+      g.beginPath(); g.arc(x + r * 0.08, y + r * 0.12, r, 0, Math.PI * 2); g.fill();
+      g.lineWidth = Math.max(2, r * 0.13);
+      g.strokeStyle = 'rgba(244,250,241,0.35)';
+      g.beginPath(); g.arc(x - 1.5, y - 1.5, r * 0.86, Math.PI * 1.02, Math.PI * 1.75); g.stroke();
+      g.strokeStyle = 'rgba(30,48,59,0.34)';
+      g.beginPath(); g.arc(x + 1.5, y + 2, r * 0.9, 0.02, Math.PI * 0.78); g.stroke();
+      g.fillStyle = 'rgba(226,235,225,0.09)';
+      g.beginPath(); g.arc(x - r * 0.2, y - r * 0.2, r * 0.52, 0, Math.PI * 2); g.fill();
+    });
+    g.restore();
+    g.lineWidth = 3;
+    g.strokeStyle = 'rgba(226,242,247,0.45)';
+    g.beginPath(); g.arc(256, 256, 189, 0, Math.PI * 2); g.stroke();
+    return new THREE.CanvasTexture(cv);
+  }
+
+  function planetTexture(ringed) {
+    var cv = document.createElement('canvas');
+    cv.width = cv.height = 256;
+    var g = cv.getContext('2d');
+
+    function ring(front) {
+      g.save();
+      g.translate(128, 128);
+      g.rotate(-0.28);
+      g.lineCap = 'round';
+      g.lineWidth = front ? 13 : 18;
+      g.strokeStyle = front ? 'rgba(233,206,155,0.9)' : 'rgba(153,177,184,0.55)';
+      g.beginPath();
+      g.ellipse(0, 0, 105, 29, 0, front ? 0 : Math.PI, front ? Math.PI : Math.PI * 2);
+      g.stroke();
+      g.restore();
+    }
+
+    if (ringed) ring(false);
+    var radius = ringed ? 56 : 61;
+    var pg = g.createRadialGradient(102, 91, 8, 133, 139, radius + 8);
+    if (ringed) {
+      pg.addColorStop(0, '#f3d6a2');
+      pg.addColorStop(0.55, '#b97f62');
+      pg.addColorStop(1, '#3b3150');
     } else {
-      rg.addColorStop(0, 'rgba(242,250,255,1)');
-      rg.addColorStop(0.3, 'rgba(194,222,239,0.96)');
-      rg.addColorStop(0.4, 'rgba(135,187,220,0.28)');
-      rg.addColorStop(1, 'rgba(104,165,215,0)');
+      pg.addColorStop(0, '#a5d8ec');
+      pg.addColorStop(0.55, '#4a78a4');
+      pg.addColorStop(1, '#1b2448');
     }
-    g.fillStyle = rg;
-    g.fillRect(0, 0, 128, 128);
-    if (kind === 'moon') {
-      g.fillStyle = 'rgba(86,119,145,0.18)';
-      [[50, 49, 8], [76, 66, 6], [55, 79, 5], [82, 42, 4]].forEach(function (c) {
-        g.beginPath(); g.arc(c[0], c[1], c[2], 0, Math.PI * 2); g.fill();
+    g.fillStyle = pg;
+    g.beginPath(); g.arc(128, 128, radius, 0, Math.PI * 2); g.fill();
+
+    if (!ringed) {
+      g.save();
+      g.beginPath(); g.arc(128, 128, radius - 1, 0, Math.PI * 2); g.clip();
+      g.strokeStyle = 'rgba(202,183,222,0.22)';
+      g.lineWidth = 9;
+      [105, 130, 153].forEach(function (y) {
+        g.beginPath(); g.moveTo(68, y); g.quadraticCurveTo(128, y + 9, 190, y - 3); g.stroke();
       });
+      g.restore();
     }
+    if (ringed) ring(true);
     return new THREE.CanvasTexture(cv);
   }
 
@@ -242,6 +335,19 @@
     moon.scale.set(20, 20, 1);
     scene.add(sun);
     scene.add(moon);
+
+    function makePlanet(ringed) {
+      var planet = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: planetTexture(ringed), transparent: true, opacity: 0,
+        depthWrite: false, depthTest: false, fog: false
+      }));
+      scene.add(planet);
+      return planet;
+    }
+    var ringPlanet = makePlanet(true);
+    var bluePlanet = makePlanet(false);
+    ringPlanet.scale.set(60, 60, 1);
+    bluePlanet.scale.set(32, 32, 1);
 
     var starPositions = [];
     for (var si = 0; si < 360; si++) {
@@ -612,6 +718,12 @@
       sunLight.intensity = dayLightLevel * 0.85 + twilight * 0.18;
       sunLight.color.copy(dawnSun).lerp(daySun, dayLightLevel);
 
+      function fitSize(body, baseSize) {
+        // 天体经过头顶时同步缩小世界尺寸，保持贴近但不过度遮挡画面
+        var distance = body.position.distanceTo(camera.position);
+        var size = baseSize * THREE.MathUtils.clamp(distance / 180, 0.24, 1.15);
+        body.scale.set(size, size, 1);
+      }
       function placeBody(body, a) {
         // 从道路正前方升起，经过头顶，最后落向车尾后方的道路
         body.position.set(
@@ -620,13 +732,29 @@
           carState.pos.z + Math.cos(a) * 180
         );
         body.material.opacity = THREE.MathUtils.clamp((Math.sin(a) + 0.04) * 4, 0, 1);
+        fitSize(body, body === moon ? 92 : 32);
       }
       placeBody(sun, angle);
       placeBody(moon, moonAngle);
+
+      // 月亮附近的两颗行星：一颗有完整星环，一颗为蓝色条纹行星
+      ringPlanet.position.copy(moon.position);
+      ringPlanet.position.x += 58;
+      ringPlanet.position.y += 18;
+      ringPlanet.position.z += 16;
+      bluePlanet.position.copy(moon.position);
+      bluePlanet.position.x -= 52;
+      bluePlanet.position.y += 34;
+      bluePlanet.position.z += 28;
+      fitSize(ringPlanet, 60);
+      fitSize(bluePlanet, 32);
+
       stars.position.set(carState.pos.x, 0, carState.pos.z);
-      // 星星跟随月升出现，也随月落、日出慢慢隐去
+      // 星星与行星跟随月升出现，也随月落、日出慢慢隐去
       var moonVisibility = THREE.MathUtils.clamp((moonHeight + 0.02) * 3.5, 0, 1);
       stars.material.opacity = moonVisibility * night * 0.78;
+      ringPlanet.material.opacity = moonVisibility * night * 0.9;
+      bluePlanet.material.opacity = moonVisibility * night * 0.82;
 
       // 白天仍保留灯束，夜晚增强，保证两种光效始终都存在
       var lampPower = 0.35 + night * 0.65;

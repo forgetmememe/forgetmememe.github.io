@@ -79,10 +79,24 @@
   margin: 0 0 12px !important;
   font-size: clamp(26px, 5vw, 44px) !important;
   line-height: 1.12 !important;
-  font-weight: 700;
+  font-weight: 800;
   letter-spacing: -0.01em;
-  color: #f2f7ff;
-  text-shadow: 0 0 28px rgba(34, 211, 238, 0.22), 0 2px 24px rgba(3, 6, 10, 0.9);
+  color: #dffbff;
+  background-image: url('/img/code-title.svg');
+  background-repeat: repeat;
+  background-size: 240px 96px;
+  background-position: 0 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  -webkit-text-stroke: 0.35px rgba(224, 255, 255, 0.32);
+  text-shadow: 0 0 28px rgba(34, 211, 238, 0.18), 0 2px 24px rgba(3, 6, 10, 0.9);
+  animation: title-code-flow 16s linear infinite;
+}
+
+@keyframes title-code-flow {
+  from { background-position: 0 0; }
+  to { background-position: 240px 96px; }
 }
 
 .h3d-sub {
@@ -146,6 +160,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .h3d { cursor: default; }
+  .h3d-title { animation: none; }
 }
 
 /* 首屏与正文之间不留硬边 */

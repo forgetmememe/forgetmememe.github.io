@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="96" viewBox="0 0 240 96">
+  <defs>
+    <linearGradient id="paper" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ecffff"/>
+      <stop offset="0.48" stop-color="#a9e8eb"/>
+      <stop offset="1" stop-color="#d4cbf4"/>
+    </linearGradient>
+  </defs>
+  <rect width="240" height="96" fill="url(#paper)"/>
+  <g font-family="Consolas,'Courier New',monospace" font-size="8" font-weight="700" letter-spacing="0.25" fill="#155565">
+    <text x="3" y="10">const blog = createSite({ idea: true });</text>
+    <text x="-14" y="22">git commit -m "keep evolving"</text>
+    <text x="5" y="34">SELECT * FROM notes WHERE useful = 1;</text>
+    <text x="-8" y="46">async function build() { await learn(); }</text>
+    <text x="2" y="58">&lt;main&gt;记录每一次演化&lt;/main&gt;</text>
+    <text x="-18" y="70">docker compose up --build -d</text>
+    <text x="4" y="82">if (curious) { explore(); record(); }</text>
+    <text x="-10" y="94">deploy(target).then(() =&gt; share());</text>
+  </g>
+  <g font-family="Consolas,'Courier New',monospace" font-size="8" font-weight="700" fill="#745d92" opacity="0.8">
+    <text x="177" y="22">v1.0.0</text>
+    <text x="190" y="46">200 OK</text>
+    <text x="177" y="70"># evolve</text>
+  </g>
+</svg>

@@ -515,9 +515,12 @@
     spaceLight.position.set(-80, 120, -60);
     scene.add(spaceLight);
 
-    // 路面：受光材质，车灯扫过去才有亮斑
+    // 小车位于地球表面：地面使用地球纹理，地球本身不再出现在前方天空中
+    var earthSurface = bodyTexture('/img/planets/earth.png');
+    earthSurface.wrapS = earthSurface.wrapT = THREE.RepeatWrapping;
+    earthSurface.repeat.set(38, 38);
     var floorMat = new THREE.MeshStandardMaterial({
-      color: 0x04070b, roughness: 0.95, metalness: 0.02
+      map: earthSurface, color: 0x4c6873, roughness: 0.95, metalness: 0.02
     });
     var floor = new THREE.Mesh(
       new THREE.PlaneGeometry(4000, 4000),
@@ -908,6 +911,11 @@
       var heights = [0, 4, 3, 0, 4, 8, 7, 0];
       planetBodies.forEach(function (p, index) {
         var def = p.def;
+        if (def.key === 'earth') {
+          p.body.visible = false;
+          p.label.visible = false;
+          return;
+        }
         var a = phases[index] + orbitTime * def.speed;
         var layoutScale = window.innerWidth < 1100 ? 0.62 : 0.9;
         var visualScale = window.innerWidth < 1100 ? 0.85 : 1;

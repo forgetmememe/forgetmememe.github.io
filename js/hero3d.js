@@ -168,8 +168,43 @@
   }
 
   function bodyTexture(path) {
-    var texture = new THREE.TextureLoader().load(path);
+    // 把圆形参考图展开为球面纹理，正反半球都能在连续自转时显示细节
+    var cv = document.createElement('canvas');
+    cv.width = 512; cv.height = 256;
+    var g = cv.getContext('2d');
+    var texture = new THREE.CanvasTexture(cv);
+    texture.wrapS = THREE.RepeatWrapping;
     if (THREE.SRGBColorSpace) texture.colorSpace = THREE.SRGBColorSpace;
+    var img = new Image();
+    img.onload = function () {
+      var sw = img.naturalWidth, sh = img.naturalHeight;
+      var sourceCanvas = document.createElement('canvas');
+      sourceCanvas.width = sw; sourceCanvas.height = sh;
+      var sg = sourceCanvas.getContext('2d');
+      sg.drawImage(img, 0, 0);
+      var source = sg.getImageData(0, 0, sw, sh).data;
+      var output = g.createImageData(cv.width, cv.height);
+      for (var y = 0; y < cv.height; y++) {
+        var lat = (y / (cv.height - 1) - 0.5) * Math.PI;
+        var ny = Math.sin(lat);
+        var cosLat = Math.cos(lat);
+        for (var x = 0; x < cv.width; x++) {
+          var lon = x / cv.width * Math.PI * 2;
+          var nx = cosLat * Math.sin(lon);
+          var sx = Math.max(0, Math.min(sw - 1, Math.floor((nx * 0.49 + 0.5) * sw)));
+          var sy = Math.max(0, Math.min(sh - 1, Math.floor((ny * 0.49 + 0.5) * sh)));
+          var si = (sy * sw + sx) * 4;
+          var di = (y * cv.width + x) * 4;
+          output.data[di] = source[si];
+          output.data[di + 1] = source[si + 1];
+          output.data[di + 2] = source[si + 2];
+          output.data[di + 3] = 255;
+        }
+      }
+      g.putImageData(output, 0, 0);
+      texture.needsUpdate = true;
+    };
+    img.src = path;
     return texture;
   }
 
@@ -358,18 +393,23 @@
       return label;
     }
 
-    var sun = new THREE.Sprite(new THREE.SpriteMaterial({
-      map: bodyTexture('/img/sun-reference.png'), color: 0xffffff,
-      transparent: true, depthWrite: false, depthTest: false,
-      blending: THREE.AdditiveBlending, fog: false
-    }));
-    var moon = new THREE.Sprite(new THREE.SpriteMaterial({
-      map: bodyTexture('/img/moon-reference.png'), color: 0xffffff,
-      transparent: true, depthWrite: false, depthTest: false,
-      blending: THREE.NormalBlending, fog: false
-    }));
-    sun.scale.set(32, 32, 1);
-    moon.scale.set(20, 20, 1);
+    var celestialGeometry = new THREE.SphereGeometry(0.5, 48, 32);
+    function makeCelestialSphere(path, selfLit) {
+      var texture = bodyTexture(path);
+      var material = selfLit ? new THREE.MeshBasicMaterial({
+        map: texture, color: 0xffffff, transparent: true, fog: false
+      }) : new THREE.MeshStandardMaterial({
+        map: texture, color: 0xffffff, roughness: 0.94, metalness: 0,
+        emissive: 0xffffff, emissiveMap: texture, emissiveIntensity: 0.68,
+        transparent: true, fog: false
+      });
+      return new THREE.Mesh(celestialGeometry, material);
+    }
+
+    var sun = makeCelestialSphere('/img/sun-reference.png', true);
+    var moon = makeCelestialSphere('/img/moon-reference.png', false);
+    sun.scale.set(32, 32, 32);
+    moon.scale.set(20, 20, 20);
     sun.renderOrder = 7;
     moon.renderOrder = 8;
     scene.add(sun);
@@ -379,25 +419,49 @@
 
     // 轨道按距太阳由近到远排列；速度为便于观看的压缩比例，而非真实星历
     var planetDefs = [
-      { key: 'mercury', name: '水星', radius: 42, size: 13, phase: 0.10, speed: 0.045 },
-      { key: 'venus', name: '金星', radius: 56, size: 17, phase: 1.00, speed: 0.034 },
-      { key: 'earth', name: '地球', radius: 72, size: 18, phase: 1.85, speed: 0.028 },
-      { key: 'mars', name: '火星', radius: 88, size: 15, phase: 2.65, speed: 0.023 },
-      { key: 'jupiter', name: '木星', radius: 110, size: 28, phase: 3.45, speed: 0.017 },
-      { key: 'saturn', name: '土星', radius: 132, size: 27, phase: 4.15, speed: 0.013 },
-      { key: 'uranus', name: '天王星', radius: 154, size: 21, phase: 4.90, speed: 0.010 },
-      { key: 'neptune', name: '海王星', radius: 176, size: 21, phase: 5.65, speed: 0.008 }
+      { key: 'mercury', name: '水星', radius: 34, size: 13, phase: 0.10, speed: 0.040, spin: 0.22 },
+      { key: 'venus', name: '金星', radius: 46, size: 17, phase: 0.85, speed: 0.031, spin: -0.10 },
+      { key: 'earth', name: '地球', radius: 59, size: 18, phase: 1.55, speed: 0.026, spin: 0.34 },
+      { key: 'mars', name: '火星', radius: 72, size: 15, phase: 2.20, speed: 0.021, spin: 0.30 },
+      { key: 'jupiter', name: '木星', radius: 90, size: 28, phase: 2.90, speed: 0.016, spin: 0.48 },
+      { key: 'saturn', name: '土星', radius: 108, size: 27, phase: 3.60, speed: 0.013, spin: 0.43 },
+      { key: 'uranus', name: '天王星', radius: 126, size: 21, phase: 4.35, speed: 0.010, spin: -0.27 },
+      { key: 'neptune', name: '海王星', radius: 144, size: 21, phase: 5.10, speed: 0.008, spin: 0.29 }
     ];
+    function makeSaturnRing() {
+      var cv = document.createElement('canvas');
+      cv.width = cv.height = 256;
+      var g = cv.getContext('2d');
+      for (var r = 74; r < 126; r += 3) {
+        var alpha = 0.22 + ((r * 17) % 45) / 100;
+        g.strokeStyle = 'rgba(221, 205, 171,' + alpha.toFixed(2) + ')';
+        g.lineWidth = r % 9 === 0 ? 3 : 1.5;
+        g.beginPath(); g.arc(128, 128, r, 0, Math.PI * 2); g.stroke();
+      }
+      var ring = new THREE.Mesh(
+        new THREE.RingGeometry(0.64, 1.04, 96),
+        new THREE.MeshBasicMaterial({
+          map: new THREE.CanvasTexture(cv), color: 0xe6d7b9,
+          transparent: true, opacity: 0.8, side: THREE.DoubleSide, depthWrite: false, fog: false
+        })
+      );
+      ring.rotation.x = 1.05;
+      ring.rotation.y = 0.18;
+      return ring;
+    }
+
     var planetBodies = planetDefs.map(function (def) {
-      var body = new THREE.Sprite(new THREE.SpriteMaterial({
-        map: bodyTexture('/img/planets/' + def.key + '.png'), color: 0xffffff,
-        transparent: true, opacity: 0, depthWrite: false, depthTest: false,
-        blending: def.key === 'saturn' ? THREE.AdditiveBlending : THREE.NormalBlending,
-        fog: false
-      }));
+      var key = def.key === 'saturn' ? 'saturn-body' : def.key;
+      var body = makeCelestialSphere('/img/planets/' + key + '.png', false);
       body.renderOrder = 6;
+      body.rotation.z = def.key === 'uranus' ? 1.1 : (def.key === 'saturn' ? -0.3 : 0);
+      var ring = null;
+      if (def.key === 'saturn') {
+        ring = makeSaturnRing();
+        body.add(ring);
+      }
       scene.add(body);
-      return { def: def, body: body, label: makeBodyLabel(def.name) };
+      return { def: def, body: body, ring: ring, label: makeBodyLabel(def.name) };
     });
 
     var starPositions = [];
@@ -413,6 +477,11 @@
       depthWrite: false, fog: false
     }));
     scene.add(stars);
+
+    // 独立空间光源给球体形成真实受光面与背光面
+    var spaceLight = new THREE.DirectionalLight(0xe9f5ff, 2.0);
+    spaceLight.position.set(-80, 120, -60);
+    scene.add(spaceLight);
 
     // 路面：受光材质，车灯扫过去才有亮斑
     var floorMat = new THREE.MeshStandardMaterial({
@@ -775,7 +844,7 @@
         // 天体经过头顶时同步缩小世界尺寸，保持贴近但不过度遮挡画面
         var distance = body.position.distanceTo(camera.position);
         var size = baseSize * THREE.MathUtils.clamp(distance / 180, 0.24, 1.15);
-        body.scale.set(size, size, 1);
+        body.scale.set(size, size, size);
       }
       function placeBody(body, a) {
         // 从道路正前方升起，经过头顶，最后落向车尾后方的道路
@@ -789,6 +858,8 @@
       }
       placeBody(sun, angle);
       placeBody(moon, moonAngle);
+      sun.rotation.y += dt * 0.08;
+      moon.rotation.y += dt * 0.05;
 
       function updateBodyLabel(body, label, width) {
         label.position.copy(body.position);
@@ -801,20 +872,25 @@
       updateBodyLabel(moon, moonLabel, 32);
 
       // 每颗行星有独立轨道半径、相位和角速度，名称随自己的天体移动
+      var phases = [0.15, 1.44, 2.06, 2.68, 3.30, 3.92, 4.54, 5.16];
+      var heights = [0, 4, 3, 0, 4, 8, 7, 0];
       planetBodies.forEach(function (p, index) {
         var def = p.def;
-        var a = def.phase + orbitTime * def.speed;
-        var layoutScale = window.innerWidth < 1100 ? 0.74 : 1;
+        var a = phases[index] + orbitTime * def.speed;
+        var layoutScale = window.innerWidth < 1100 ? 0.62 : 0.9;
+        var visualScale = window.innerWidth < 1100 ? 0.85 : 1;
         p.body.position.set(
-          carState.pos.x + (index - 3.5) * 34 * layoutScale + Math.cos(a) * 3,
-          42 + Math.sin(a) * 6 + index * 0.4,
-          carState.pos.z + 150 + (def.radius - 90) * 0.10 + Math.sin(a) * 6
+          carState.pos.x + Math.cos(a) * def.radius * layoutScale,
+          48 + heights[index] + Math.sin(a + index * 0.35) * def.radius * 0.06 + index * 0.2,
+          carState.pos.z + 190 + Math.sin(a) * def.radius * 0.32 * layoutScale
         );
+        p.body.rotation.y += dt * def.spin;
         var distance = p.body.position.distanceTo(camera.position);
-        var size = def.size * layoutScale * THREE.MathUtils.clamp(distance / 180, 0.52, 1.12);
-        p.body.scale.set(size * (def.key === 'saturn' ? 1.28 : 1), size, 1);
+        var size = def.size * visualScale * THREE.MathUtils.clamp(distance / 180, 0.52, 1.12);
+        p.body.scale.set(size, size, size);
         p.body.material.opacity = 0.55 + night * 0.38;
-        updateBodyLabel(p.body, p.label, (def.name.length === 3 ? 26 : 22) * layoutScale);
+        if (p.ring) p.ring.material.opacity = p.body.material.opacity * 0.76;
+        updateBodyLabel(p.body, p.label, (def.name.length === 3 ? 26 : 22) * visualScale);
       });
 
       stars.position.set(carState.pos.x, 0, carState.pos.z);

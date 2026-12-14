@@ -167,8 +167,8 @@
     return new THREE.CanvasTexture(cv);
   }
 
-  function moonTexture() {
-    var texture = new THREE.TextureLoader().load('/img/moon-reference.png');
+  function bodyTexture(path) {
+    var texture = new THREE.TextureLoader().load(path);
     if (THREE.SRGBColorSpace) texture.colorSpace = THREE.SRGBColorSpace;
     return texture;
   }
@@ -327,21 +327,78 @@
 
     clock = new THREE.Clock();
 
-    // 时间流天空：太阳和月亮沿同一条弧线交替升起、落下
+    // 太阳、月亮和八大行星均为独立对象，各自拥有贴图、名称和运动状态
     var skyColor = scene.background;
+
+    function makeBodyLabel(text) {
+      var cv = document.createElement('canvas');
+      cv.width = 256; cv.height = 80;
+      var g = cv.getContext('2d');
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      g.font = '600 30px "Noto Sans SC", "Microsoft YaHei", sans-serif';
+      g.shadowColor = 'rgba(64, 207, 232, 0.55)';
+      g.shadowBlur = 10;
+      g.fillStyle = 'rgba(232, 247, 250, 0.96)';
+      g.fillText(text, 128, 31);
+      g.shadowBlur = 0;
+      var line = g.createLinearGradient(84, 0, 172, 0);
+      line.addColorStop(0, 'rgba(77,216,238,0)');
+      line.addColorStop(0.5, 'rgba(126,232,241,0.8)');
+      line.addColorStop(1, 'rgba(77,216,238,0)');
+      g.fillStyle = line;
+      g.fillRect(84, 57, 88, 2);
+      var label = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: new THREE.CanvasTexture(cv), transparent: true, opacity: 0,
+        depthWrite: false, depthTest: false, fog: false
+      }));
+      label.scale.set(22, 6.8, 1);
+      label.renderOrder = 15;
+      scene.add(label);
+      return label;
+    }
+
     var sun = new THREE.Sprite(new THREE.SpriteMaterial({
-      map: skyTexture('sun'), transparent: true, depthWrite: false, depthTest: false,
+      map: bodyTexture('/img/sun-reference.png'), color: 0xffffff,
+      transparent: true, depthWrite: false, depthTest: false,
       blending: THREE.AdditiveBlending, fog: false
     }));
     var moon = new THREE.Sprite(new THREE.SpriteMaterial({
-      map: moonTexture(), color: 0xffffff, transparent: true, depthWrite: false, depthTest: false,
+      map: bodyTexture('/img/moon-reference.png'), color: 0xffffff,
+      transparent: true, depthWrite: false, depthTest: false,
       blending: THREE.NormalBlending, fog: false
     }));
     sun.scale.set(32, 32, 1);
     moon.scale.set(20, 20, 1);
+    sun.renderOrder = 7;
     moon.renderOrder = 8;
     scene.add(sun);
     scene.add(moon);
+    var sunLabel = makeBodyLabel('太阳');
+    var moonLabel = makeBodyLabel('月亮');
+
+    // 轨道按距太阳由近到远排列；速度为便于观看的压缩比例，而非真实星历
+    var planetDefs = [
+      { key: 'mercury', name: '水星', radius: 42, size: 13, phase: 0.10, speed: 0.045 },
+      { key: 'venus', name: '金星', radius: 56, size: 17, phase: 1.00, speed: 0.034 },
+      { key: 'earth', name: '地球', radius: 72, size: 18, phase: 1.85, speed: 0.028 },
+      { key: 'mars', name: '火星', radius: 88, size: 15, phase: 2.65, speed: 0.023 },
+      { key: 'jupiter', name: '木星', radius: 110, size: 28, phase: 3.45, speed: 0.017 },
+      { key: 'saturn', name: '土星', radius: 132, size: 27, phase: 4.15, speed: 0.013 },
+      { key: 'uranus', name: '天王星', radius: 154, size: 21, phase: 4.90, speed: 0.010 },
+      { key: 'neptune', name: '海王星', radius: 176, size: 21, phase: 5.65, speed: 0.008 }
+    ];
+    var planetBodies = planetDefs.map(function (def) {
+      var body = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: bodyTexture('/img/planets/' + def.key + '.png'), color: 0xffffff,
+        transparent: true, opacity: 0, depthWrite: false, depthTest: false,
+        blending: def.key === 'saturn' ? THREE.AdditiveBlending : THREE.NormalBlending,
+        fog: false
+      }));
+      body.renderOrder = 6;
+      scene.add(body);
+      return { def: def, body: body, label: makeBodyLabel(def.name) };
+    });
 
     var starPositions = [];
     for (var si = 0; si < 360; si++) {
@@ -658,6 +715,7 @@
 
     // 90 秒完成一次昼夜循环；开场接近日出，几秒后太阳从道路尽头升起
     var skyPhase = 0.94;
+    var orbitTime = 0;
     var dayLightLevel = 0;
     var skyFocus = 1;
     var nightSky = new THREE.Color(0x02060d);
@@ -675,6 +733,7 @@
 
     function updateAtmosphere(dt) {
       skyPhase = (skyPhase + dt / 90) % 1;
+      orbitTime += dt;
       var angle = skyPhase * Math.PI * 2;
       var moonAngle = angle + Math.PI;
       var sunHeight = Math.sin(angle);
@@ -730,6 +789,32 @@
       }
       placeBody(sun, angle);
       placeBody(moon, moonAngle);
+
+      function updateBodyLabel(body, label, width) {
+        label.position.copy(body.position);
+        label.position.y += body.scale.y * 0.6 + 2;
+        var labelFit = THREE.MathUtils.clamp(body.position.distanceTo(camera.position) / 180, 0.65, 1.3);
+        label.scale.set(width * labelFit, width * labelFit * 0.31, 1);
+        label.material.opacity = body.material.opacity;
+      }
+      updateBodyLabel(sun, sunLabel, 20);
+      updateBodyLabel(moon, moonLabel, 32);
+
+      // 每颗行星有独立轨道半径、相位和角速度，名称随自己的天体移动
+      planetBodies.forEach(function (p, index) {
+        var def = p.def;
+        var a = def.phase + orbitTime * def.speed;
+        p.body.position.set(
+          sun.position.x + (index - 3.5) * 34 + Math.cos(a) * 4,
+          48 + Math.sin(a) * 7 + index * 0.6,
+          sun.position.z + (def.radius - 90) * 0.22 + Math.sin(a) * 9
+        );
+        var distance = p.body.position.distanceTo(camera.position);
+        var size = def.size * THREE.MathUtils.clamp(distance / 180, 0.52, 1.12);
+        p.body.scale.set(size * (def.key === 'saturn' ? 1.28 : 1), size, 1);
+        p.body.material.opacity = 0.55 + night * 0.38;
+        updateBodyLabel(p.body, p.label, def.name.length === 3 ? 26 : 22);
+      });
 
       stars.position.set(carState.pos.x, 0, carState.pos.z);
       // 只保留星星跟随月升出现，也随月落、日出慢慢隐去

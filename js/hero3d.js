@@ -921,12 +921,11 @@
         var visualScale = window.innerWidth < 1100 ? 0.85 : 1;
         var localX = Math.cos(a) * def.radius * layoutScale;
         var localZ = 190 + Math.sin(a) * def.radius * 0.32 * layoutScale;
-        var cosHeading = Math.cos(carState.heading);
-        var sinHeading = Math.sin(carState.heading);
+        // 固定在世界 +Z 方向；不随车头或镜头转向而旋转
         p.body.position.set(
-          carState.pos.x + localX * cosHeading + localZ * sinHeading,
+          carState.pos.x + localX,
           48 + heights[index] + Math.sin(a + index * 0.35) * def.radius * 0.06 + index * 0.2,
-          carState.pos.z - localX * sinHeading + localZ * cosHeading
+          carState.pos.z + localZ
         );
         p.body.rotation.y += dt * def.spin;
         var distance = p.body.position.distanceTo(camera.position);

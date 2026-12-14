@@ -421,6 +421,30 @@ footer.footer .container::after {
 footer.footer:hover .container::after {
   left: 100%;
 }
+footer.footer .footer-motto {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  margin-bottom: 24px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid rgba(139, 227, 237, 0.08);
+}
+footer.footer .footer-motto span {
+  font-family: "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  color: rgba(222, 244, 246, 0.78);
+}
+footer.footer .footer-motto small {
+  font-family: Bahnschrift, "Segoe UI", sans-serif;
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  color: rgba(148, 205, 214, 0.38);
+}
 footer.footer .level {
   position: relative;
   z-index: 1;
@@ -523,6 +547,17 @@ footer.footer .level-end .button:hover {
   }
   footer.footer .container {
     border-radius: 14px;
+  }
+  footer.footer .footer-motto {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 7px;
+  }
+  footer.footer .footer-motto span {
+    font-size: 12px;
+  }
+  footer.footer .footer-motto small {
+    font-size: 8px;
   }
   footer.footer .level {
     align-items: flex-start;

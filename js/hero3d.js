@@ -167,6 +167,12 @@
     return new THREE.CanvasTexture(cv);
   }
 
+  function moonTexture() {
+    var texture = new THREE.TextureLoader().load('/img/moon-reference.png');
+    if (THREE.SRGBColorSpace) texture.colorSpace = THREE.SRGBColorSpace;
+    return texture;
+  }
+
   function planetTexture(ringed) {
     var cv = document.createElement('canvas');
     cv.width = cv.height = 256;
@@ -328,26 +334,14 @@
       blending: THREE.AdditiveBlending, fog: false
     }));
     var moon = new THREE.Sprite(new THREE.SpriteMaterial({
-      map: skyTexture('moon'), transparent: true, depthWrite: false, depthTest: false,
-      blending: THREE.AdditiveBlending, fog: false
+      map: moonTexture(), color: 0xffffff, transparent: true, depthWrite: false, depthTest: false,
+      blending: THREE.NormalBlending, fog: false
     }));
     sun.scale.set(32, 32, 1);
     moon.scale.set(20, 20, 1);
+    moon.renderOrder = 8;
     scene.add(sun);
     scene.add(moon);
-
-    function makePlanet(ringed) {
-      var planet = new THREE.Sprite(new THREE.SpriteMaterial({
-        map: planetTexture(ringed), transparent: true, opacity: 0,
-        depthWrite: false, depthTest: false, fog: false
-      }));
-      scene.add(planet);
-      return planet;
-    }
-    var ringPlanet = makePlanet(true);
-    var bluePlanet = makePlanet(false);
-    ringPlanet.scale.set(60, 60, 1);
-    bluePlanet.scale.set(32, 32, 1);
 
     var starPositions = [];
     for (var si = 0; si < 360; si++) {
@@ -663,7 +657,7 @@
     scene.add(car);
 
     // 90 秒完成一次昼夜循环；开场接近日出，几秒后太阳从道路尽头升起
-    var skyPhase = 0.94;
+    var skyPhase = 0.54;
     var dayLightLevel = 0;
     var skyFocus = 1;
     var nightSky = new THREE.Color(0x02060d);
@@ -728,7 +722,7 @@
         // 从道路正前方升起，经过头顶，最后落向车尾后方的道路
         body.position.set(
           carState.pos.x,
-          -3 + Math.sin(a) * 50,
+          -3 + Math.sin(a) * 50 + (body === moon ? 40 : 0),
           carState.pos.z + Math.cos(a) * 180
         );
         body.material.opacity = THREE.MathUtils.clamp((Math.sin(a) + 0.04) * 4, 0, 1);
@@ -737,24 +731,10 @@
       placeBody(sun, angle);
       placeBody(moon, moonAngle);
 
-      // 月亮附近的两颗行星：一颗有完整星环，一颗为蓝色条纹行星
-      ringPlanet.position.copy(moon.position);
-      ringPlanet.position.x += 58;
-      ringPlanet.position.y += 18;
-      ringPlanet.position.z += 16;
-      bluePlanet.position.copy(moon.position);
-      bluePlanet.position.x -= 52;
-      bluePlanet.position.y += 34;
-      bluePlanet.position.z += 28;
-      fitSize(ringPlanet, 60);
-      fitSize(bluePlanet, 32);
-
       stars.position.set(carState.pos.x, 0, carState.pos.z);
-      // 星星与行星跟随月升出现，也随月落、日出慢慢隐去
+      // 只保留星星跟随月升出现，也随月落、日出慢慢隐去
       var moonVisibility = THREE.MathUtils.clamp((moonHeight + 0.02) * 3.5, 0, 1);
       stars.material.opacity = moonVisibility * night * 0.78;
-      ringPlanet.material.opacity = moonVisibility * night * 0.9;
-      bluePlanet.material.opacity = moonVisibility * night * 0.82;
 
       // 白天仍保留灯束，夜晚增强，保证两种光效始终都存在
       var lampPower = 0.35 + night * 0.65;

@@ -421,29 +421,64 @@ footer.footer .container::after {
 footer.footer:hover .container::after {
   left: 100%;
 }
+footer.footer .footer-brand-line {
+  display: flex;
+  align-items: center;
+  gap: clamp(22px, 4vw, 62px);
+}
 footer.footer .footer-motto {
   position: relative;
   z-index: 1;
   display: flex;
   align-items: baseline;
-  gap: 16px;
-  margin-bottom: 24px;
-  padding-bottom: 18px;
-  border-bottom: 1px solid rgba(139, 227, 237, 0.08);
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin: 0 0 12px;
+  padding: 2px 0 2px 20px;
+  border-left: 1px solid rgba(139, 227, 237, 0.14);
 }
 footer.footer .footer-motto span {
   font-family: "Noto Sans SC", "Microsoft YaHei", sans-serif;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 500;
-  letter-spacing: 0.22em;
-  color: rgba(222, 244, 246, 0.78);
+  letter-spacing: 0.2em;
+  white-space: nowrap;
+  color: rgba(222, 244, 246, 0.72);
 }
 footer.footer .footer-motto small {
   font-family: Bahnschrift, "Segoe UI", sans-serif;
-  font-size: 9px;
+  font-size: 8px;
   font-weight: 500;
-  letter-spacing: 0.18em;
-  color: rgba(148, 205, 214, 0.38);
+  letter-spacing: 0.16em;
+  white-space: nowrap;
+  color: rgba(148, 205, 214, 0.36);
+}
+.footer-falling-letter {
+  position: fixed;
+  z-index: 80;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  font-family: Bahnschrift, "Noto Sans SC", sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  color: #b8f5f4;
+  text-shadow: 0 0 12px rgba(77, 216, 238, 0.48);
+  animation: footer-letter-fall 0.95s cubic-bezier(0.25, 0.55, 0.45, 1) forwards;
+  will-change: transform, opacity;
+}
+@keyframes footer-letter-fall {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -5px) scale(0.85) rotate(0deg);
+  }
+  14% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--letter-drift, 0px)), 76px) scale(0.92) rotate(var(--letter-spin, 30deg));
+  }
 }
 footer.footer .level {
   position: relative;
@@ -548,10 +583,18 @@ footer.footer .level-end .button:hover {
   footer.footer .container {
     border-radius: 14px;
   }
+  footer.footer .footer-brand-line {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0;
+  }
   footer.footer .footer-motto {
     align-items: flex-start;
     flex-direction: column;
     gap: 7px;
+    margin-bottom: 16px;
+    padding-left: 18px;
+    border-left: 0;
   }
   footer.footer .footer-motto span {
     font-size: 12px;

@@ -437,13 +437,25 @@ footer.footer .footer-motto {
   padding: 2px 0 2px 20px;
   border-left: 1px solid rgba(139, 227, 237, 0.14);
 }
-footer.footer .footer-motto span {
-  font-family: "Noto Sans SC", "Microsoft YaHei", sans-serif;
-  font-size: 12px;
-  font-weight: 500;
-  letter-spacing: 0.2em;
+footer.footer .footer-motto .footer-motto-cn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 142px;
+  height: 28px;
+  gap: 1px;
   white-space: nowrap;
-  color: rgba(222, 244, 246, 0.72);
+  color: rgba(222, 244, 246, 0.74);
+}
+footer.footer .footer-motto-cn i {
+  display: inline-block;
+  font-family: "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  font-size: var(--motto-size);
+  font-style: normal;
+  font-weight: 520;
+  line-height: 1;
+  transform: translateY(var(--motto-y));
+  text-shadow: 0 0 12px rgba(77, 216, 238, 0.08);
 }
 footer.footer .footer-motto small {
   font-family: Bahnschrift, "Segoe UI", sans-serif;
@@ -596,8 +608,9 @@ footer.footer .level-end .button:hover {
     padding-left: 18px;
     border-left: 0;
   }
-  footer.footer .footer-motto span {
-    font-size: 12px;
+  footer.footer .footer-motto .footer-motto-cn {
+    min-width: 0;
+    height: 26px;
   }
   footer.footer .footer-motto small {
     font-size: 8px;

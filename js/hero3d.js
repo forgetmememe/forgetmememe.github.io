@@ -804,16 +804,17 @@
       planetBodies.forEach(function (p, index) {
         var def = p.def;
         var a = def.phase + orbitTime * def.speed;
+        var layoutScale = window.innerWidth < 1100 ? 0.74 : 1;
         p.body.position.set(
-          sun.position.x + (index - 3.5) * 34 + Math.cos(a) * 4,
-          48 + Math.sin(a) * 7 + index * 0.6,
-          sun.position.z + (def.radius - 90) * 0.22 + Math.sin(a) * 9
+          carState.pos.x + (index - 3.5) * 34 * layoutScale + Math.cos(a) * 3,
+          42 + Math.sin(a) * 6 + index * 0.4,
+          carState.pos.z + 150 + (def.radius - 90) * 0.10 + Math.sin(a) * 6
         );
         var distance = p.body.position.distanceTo(camera.position);
-        var size = def.size * THREE.MathUtils.clamp(distance / 180, 0.52, 1.12);
+        var size = def.size * layoutScale * THREE.MathUtils.clamp(distance / 180, 0.52, 1.12);
         p.body.scale.set(size * (def.key === 'saturn' ? 1.28 : 1), size, 1);
         p.body.material.opacity = 0.55 + night * 0.38;
-        updateBodyLabel(p.body, p.label, def.name.length === 3 ? 26 : 22);
+        updateBodyLabel(p.body, p.label, (def.name.length === 3 ? 26 : 22) * layoutScale);
       });
 
       stars.position.set(carState.pos.x, 0, carState.pos.z);

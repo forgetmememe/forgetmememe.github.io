@@ -93,7 +93,7 @@
     return tex;
   }
 
-  // 天体全部使用本地 canvas 贴图，不额外请求图片资源
+  // 太阳使用本地 canvas 光晕，月亮使用用户提供的写实贴图
   function skyTexture(kind) {
     var cv = document.createElement('canvas');
     if (kind === 'sun') {
@@ -657,7 +657,7 @@
     scene.add(car);
 
     // 90 秒完成一次昼夜循环；开场接近日出，几秒后太阳从道路尽头升起
-    var skyPhase = 0.54;
+    var skyPhase = 0.94;
     var dayLightLevel = 0;
     var skyFocus = 1;
     var nightSky = new THREE.Color(0x02060d);

@@ -1,4 +1,4 @@
-/* 页脚字符掉落：仅在鼠标划过页脚卡片时触发，不影响链接与文字选择。 */
+/* 全页面字符掉落：鼠标划过任意位置触发，不影响链接与文字选择。 */
 (function () {
   'use strict';
 
@@ -33,13 +33,13 @@
     window.setTimeout(remove, 1500);
   }
 
-  function bindFooter() {
-    var panel = document.querySelector('footer.footer .container');
-    if (!panel || panel.dataset.letterEffectBound) return;
+  function bindPage() {
+    var root = document.documentElement;
+    if (root.dataset.letterEffectBound) return;
     if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-    panel.dataset.letterEffectBound = 'true';
-    panel.addEventListener('pointermove', function (event) {
+    root.dataset.letterEffectBound = 'true';
+    document.addEventListener('pointermove', function (event) {
       if (event.pointerType === 'touch') return;
 
       var now = performance.now();
@@ -53,15 +53,15 @@
       lastY = event.clientY;
       spawnLetter(event.clientX, event.clientY, distance);
       if (distance > 38) spawnLetter(event.clientX - dx * 0.35, event.clientY - dy * 0.35, distance * 0.6);
-    });
+    }, { passive: true });
   }
 
-  window.FooterLetterEffect = { refresh: bindFooter };
+  window.FooterLetterEffect = { refresh: bindPage };
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', bindFooter, { once: true });
+    document.addEventListener('DOMContentLoaded', bindPage, { once: true });
   } else {
-    bindFooter();
+    bindPage();
   }
-  document.addEventListener('pjax:complete', bindFooter);
-  document.addEventListener('pjax:success', bindFooter);
+  document.addEventListener('pjax:complete', bindPage);
+  document.addEventListener('pjax:success', bindPage);
 })();

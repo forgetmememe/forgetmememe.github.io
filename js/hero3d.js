@@ -183,6 +183,30 @@
       var sg = sourceCanvas.getContext('2d');
       sg.drawImage(img, 0, 0);
       var source = sg.getImageData(0, 0, sw, sh).data;
+      var minX = sw, minY = sh, maxX = 0, maxY = 0;
+      var avgR = 0, avgG = 0, avgB = 0, colorCount = 0;
+      for (var py = 0; py < sh; py += 3) {
+        for (var px = 0; px < sw; px += 3) {
+          var bi = (py * sw + px) * 4;
+          var br = source[bi], bg = source[bi + 1], bb = source[bi + 2];
+          var bl = br * 0.2126 + bg * 0.7152 + bb * 0.0722;
+          if (source[bi + 3] > 80 && bl > 18) {
+            minX = Math.min(minX, px); maxX = Math.max(maxX, px);
+            minY = Math.min(minY, py); maxY = Math.max(maxY, py);
+            if (bl > 60) {
+              avgR += br; avgG += bg; avgB += bb; colorCount++;
+            }
+          }
+        }
+      }
+      if (maxX <= minX || maxY <= minY) {
+        minX = 0; minY = 0; maxX = sw - 1; maxY = sh - 1;
+      }
+      avgR = colorCount ? avgR / colorCount : 160;
+      avgG = colorCount ? avgG / colorCount : 160;
+      avgB = colorCount ? avgB / colorCount : 160;
+      var cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
+      var rx = (maxX - minX) / 2, ry = (maxY - minY) / 2;
       var output = g.createImageData(cv.width, cv.height);
       for (var y = 0; y < cv.height; y++) {
         var lat = (y / (cv.height - 1) - 0.5) * Math.PI;
@@ -191,13 +215,24 @@
         for (var x = 0; x < cv.width; x++) {
           var lon = x / cv.width * Math.PI * 2;
           var nx = cosLat * Math.sin(lon);
-          var sx = Math.max(0, Math.min(sw - 1, Math.floor((nx * 0.49 + 0.5) * sw)));
-          var sy = Math.max(0, Math.min(sh - 1, Math.floor((ny * 0.49 + 0.5) * sh)));
+          var sx = Math.max(minX, Math.min(maxX, Math.floor(cx + nx * rx * 0.93)));
+          var sy = Math.max(minY, Math.min(maxY, Math.floor(cy + ny * ry * 0.93)));
           var si = (sy * sw + sx) * 4;
+          if (source[si + 3] < 40) {
+            sx = Math.max(minX, Math.min(maxX, Math.floor(cx + nx * rx * 0.72)));
+            sy = Math.max(minY, Math.min(maxY, Math.floor(cy + ny * ry * 0.72)));
+            si = (sy * sw + sx) * 4;
+          }
+          var r = source[si], gg = source[si + 1], b = source[si + 2];
+          var lum = r * 0.2126 + gg * 0.7152 + b * 0.0722;
+          var lift = Math.max(0, (96 - lum) / 96);
+          r = r * (1 - lift * 0.35) + avgR * lift * 0.55;
+          gg = gg * (1 - lift * 0.35) + avgG * lift * 0.55;
+          b = b * (1 - lift * 0.35) + avgB * lift * 0.55;
           var di = (y * cv.width + x) * 4;
-          output.data[di] = source[si];
-          output.data[di + 1] = source[si + 1];
-          output.data[di + 2] = source[si + 2];
+          output.data[di] = Math.min(255, r);
+          output.data[di + 1] = Math.min(255, gg);
+          output.data[di + 2] = Math.min(255, b);
           output.data[di + 3] = 255;
         }
       }

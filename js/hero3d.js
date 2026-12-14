@@ -879,10 +879,14 @@
         var a = phases[index] + orbitTime * def.speed;
         var layoutScale = window.innerWidth < 1100 ? 0.62 : 0.9;
         var visualScale = window.innerWidth < 1100 ? 0.85 : 1;
+        var localX = Math.cos(a) * def.radius * layoutScale;
+        var localZ = 190 + Math.sin(a) * def.radius * 0.32 * layoutScale;
+        var cosHeading = Math.cos(carState.heading);
+        var sinHeading = Math.sin(carState.heading);
         p.body.position.set(
-          carState.pos.x + Math.cos(a) * def.radius * layoutScale,
+          carState.pos.x + localX * cosHeading + localZ * sinHeading,
           48 + heights[index] + Math.sin(a + index * 0.35) * def.radius * 0.06 + index * 0.2,
-          carState.pos.z + 190 + Math.sin(a) * def.radius * 0.32 * layoutScale
+          carState.pos.z - localX * sinHeading + localZ * cosHeading
         );
         p.body.rotation.y += dt * def.spin;
         var distance = p.body.position.distanceTo(camera.position);
@@ -1075,7 +1079,7 @@
 
       var desired, lookAt;
       var reading = isReading();
-      var viewFocus = reading ? 1 : skyFocus;
+      var viewFocus = reading ? 1 : Math.max(0.82, skyFocus);
       if (idle) {
         var a = carState.heading + 2.2;
         desired = new THREE.Vector3(

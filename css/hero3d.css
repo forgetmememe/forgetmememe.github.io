@@ -76,27 +76,41 @@
 }
 
 .h3d-title {
+  position: relative;
   margin: 0 0 12px !important;
   font-size: clamp(26px, 5vw, 44px) !important;
   line-height: 1.12 !important;
   font-weight: 800;
   letter-spacing: -0.01em;
-  color: #dffbff;
-  background-image: url('/img/code-title.svg');
-  background-repeat: repeat;
-  background-size: 240px 96px;
-  background-position: 0 0;
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  -webkit-text-stroke: 0.35px rgba(224, 255, 255, 0.32);
+  color: #e8fcff;
   text-shadow: 0 0 28px rgba(34, 211, 238, 0.18), 0 2px 24px rgba(3, 6, 10, 0.9);
-  animation: title-code-flow 16s linear infinite;
 }
 
-@keyframes title-code-flow {
-  from { background-position: 0 0; }
-  to { background-position: 240px 96px; }
+.h3d-title-particles {
+  background: none !important;
+  -webkit-text-fill-color: initial;
+  -webkit-text-stroke: 0;
+  text-shadow: none;
+  animation: none;
+}
+
+.h3d-title-accessible {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.h3d-code-title-canvas {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  pointer-events: none;
+  filter: drop-shadow(0 0 9px rgba(62, 220, 230, 0.2)) drop-shadow(0 3px 12px rgba(0, 0, 0, 0.65));
 }
 
 .h3d-sub {

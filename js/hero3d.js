@@ -290,6 +290,66 @@
     return new THREE.CanvasTexture(cv);
   }
 
+  function renderCodeTitle(element, text) {
+    if (!element || !text) return;
+
+    var rect = element.getBoundingClientRect();
+    var fontSize = parseFloat(window.getComputedStyle(element).fontSize) || 44;
+    var width = Math.max(260, Math.round(rect.width));
+    var height = Math.ceil(fontSize * 1.35);
+    var mask = document.createElement('canvas');
+    mask.width = width;
+    mask.height = height;
+    var mg = mask.getContext('2d');
+    mg.fillStyle = '#ffffff';
+    mg.font = '800 ' + fontSize + 'px "Noto Sans SC", "Microsoft YaHei", sans-serif';
+    mg.textBaseline = 'middle';
+    mg.fillText(text, 2, height / 2, width - 4);
+    var pixels = mg.getImageData(0, 0, width, height).data;
+
+    element.innerHTML = '';
+    element.classList.add('h3d-title-particles');
+    element.setAttribute('aria-label', text);
+    element.setAttribute('data-title', text);
+
+    var accessible = document.createElement('span');
+    accessible.className = 'h3d-title-accessible';
+    accessible.textContent = text;
+    element.appendChild(accessible);
+
+    var canvas = document.createElement('canvas');
+    canvas.className = 'h3d-code-title-canvas';
+    canvas.setAttribute('aria-hidden', 'true');
+    var ratio = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(width * ratio);
+    canvas.height = Math.round(height * ratio);
+    canvas.style.width = width + 'px';
+    canvas.style.height = height + 'px';
+    element.appendChild(canvas);
+
+    var ctx = canvas.getContext('2d');
+    ctx.scale(ratio, ratio);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    var chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789{}<>[]=+*/;';
+    var colors = ['#e9ffff', '#a5edf1', '#69cbd7', '#c6b8ef', '#8fb5c9'];
+    var step = Math.max(3, Math.round(fontSize / 10));
+
+    for (var y = step / 2; y < height; y += step) {
+      for (var x = step / 2; x < width; x += step) {
+        var alpha = pixels[(Math.floor(y) * width + Math.floor(x)) * 4 + 3];
+        if (alpha < 70) continue;
+        var char = chars.charAt(Math.floor(Math.random() * chars.length));
+        var size = fontSize * (0.105 + Math.random() * 0.045);
+        ctx.font = '700 ' + size + 'px Consolas, "Courier New", monospace';
+        ctx.fillStyle = colors[Math.floor(Math.random() * colors.length)];
+        ctx.globalAlpha = 0.72 + Math.random() * 0.28;
+        ctx.fillText(char, x + (Math.random() - 0.5) * 1.4, y + (Math.random() - 0.5) * 1.4);
+      }
+    }
+    ctx.globalAlpha = 1;
+  }
+
   function destroy() {
     if (!state) return;
     state.disposed = true;
@@ -337,10 +397,12 @@
           '</div>' +
         '</div>';
 
-      root.querySelector('.h3d-title').textContent = name;
+      var title = root.querySelector('.h3d-title');
+      title.textContent = name;
 
       var anchor = document.querySelector('section.section') || document.body.lastChild;
       document.body.insertBefore(root, anchor);
+      renderCodeTitle(title, name);
 
       var skip = document.createElement('div');
       skip.id = 'h3d-skip';
@@ -956,6 +1018,10 @@
       renderer.setSize(w, h, false);
       camera.aspect = w / Math.max(h, 1);
       camera.updateProjectionMatrix();
+      if (root) {
+        var title = root.querySelector('.h3d-title');
+        if (title) renderCodeTitle(title, title.getAttribute('data-title') || title.textContent);
+      }
     }
 
     function isReading() {

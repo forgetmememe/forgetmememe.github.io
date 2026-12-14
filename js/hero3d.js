@@ -394,20 +394,17 @@
     }
 
     var celestialGeometry = new THREE.SphereGeometry(0.5, 48, 32);
-    function makeCelestialSphere(path, selfLit) {
+    function makeCelestialSphere(path) {
       var texture = bodyTexture(path);
-      var material = selfLit ? new THREE.MeshBasicMaterial({
+      // 天体保留真实球面网格与自转，但不接收方向光，避免表面出现半圆黑影
+      var material = new THREE.MeshBasicMaterial({
         map: texture, color: 0xffffff, transparent: true, fog: false
-      }) : new THREE.MeshStandardMaterial({
-        map: texture, color: 0xffffff, roughness: 0.94, metalness: 0,
-        emissive: 0xffffff, emissiveMap: texture, emissiveIntensity: 0.68,
-        transparent: true, fog: false
       });
       return new THREE.Mesh(celestialGeometry, material);
     }
 
-    var sun = makeCelestialSphere('/img/sun-reference.png', true);
-    var moon = makeCelestialSphere('/img/moon-reference.png', false);
+    var sun = makeCelestialSphere('/img/sun-reference.png');
+    var moon = makeCelestialSphere('/img/moon-reference.png');
     sun.scale.set(32, 32, 32);
     moon.scale.set(20, 20, 20);
     sun.renderOrder = 7;
@@ -452,7 +449,7 @@
 
     var planetBodies = planetDefs.map(function (def) {
       var key = def.key === 'saturn' ? 'saturn-body' : def.key;
-      var body = makeCelestialSphere('/img/planets/' + key + '.png', false);
+      var body = makeCelestialSphere('/img/planets/' + key + '.png');
       body.renderOrder = 6;
       body.rotation.z = def.key === 'uranus' ? 1.1 : (def.key === 'saturn' ? -0.3 : 0);
       var ring = null;

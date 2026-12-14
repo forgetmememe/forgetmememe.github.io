@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  var chars = '保持好奇保持记录小溪到大何笔记STAYCURIOUSKEEPRECORDING';
+  var chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
   var lastTime = 0;
   var lastX = 0;
   var lastY = 0;
@@ -52,7 +52,6 @@
       lastX = event.clientX;
       lastY = event.clientY;
       spawnLetter(event.clientX, event.clientY, distance);
-      if (distance > 38) spawnLetter(event.clientX - dx * 0.35, event.clientY - dy * 0.35, distance * 0.6);
     }, { passive: true });
   }
 

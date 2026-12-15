@@ -198,3 +198,132 @@
 .h3d + .section {
   padding-top: 0.6rem !important;
 }
+
+/* 首页场景切换与完整陨石行星组件挂载层 */
+.blog-scene-switch {
+  position: absolute;
+  top: 18px;
+  right: 26px;
+  z-index: 80;
+  display: flex;
+  gap: 3px;
+  padding: 4px;
+  border: 1px solid rgba(151, 224, 234, 0.22);
+  border-radius: 6px;
+  background: rgba(4, 12, 18, 0.72);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  pointer-events: auto;
+}
+
+.blog-scene-switch button {
+  appearance: none;
+  border: 0;
+  border-radius: 3px;
+  padding: 7px 12px;
+  background: transparent;
+  color: rgba(199, 224, 230, 0.64);
+  font-size: 12px;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+
+.blog-scene-switch button:hover {
+  color: #effdff;
+  background: rgba(111, 217, 230, 0.1);
+}
+
+.blog-scene-switch button.is-active {
+  color: #effdff;
+  background: rgba(100, 211, 225, 0.2);
+  box-shadow: inset 0 0 0 1px rgba(151, 235, 243, 0.22);
+}
+
+.asteroid-planet-mount {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  overflow: hidden;
+  background: #000;
+  pointer-events: auto;
+}
+
+/* 原组件使用 Tailwind 原子类；这里只在挂载层内提供等价布局，避免影响主题。 */
+.asteroid-planet-mount .relative { position: relative; }
+.asteroid-planet-mount .isolate { isolation: isolate; }
+.asteroid-planet-mount .w-full { width: 100%; }
+.asteroid-planet-mount .overflow-hidden { overflow: hidden; }
+.asteroid-planet-mount .absolute { position: absolute; }
+.asteroid-planet-mount .inset-0 { inset: 0; }
+.asteroid-planet-mount .block { display: block; }
+.asteroid-planet-mount .z-10 { z-index: 10; }
+
+.asteroid-planet-copy {
+  position: absolute;
+  left: 6vw;
+  right: 24px;
+  bottom: 8%;
+  z-index: 2;
+  max-width: 680px;
+  pointer-events: none;
+}
+
+.asteroid-planet-kicker {
+  width: fit-content;
+  margin: 0 0 12px;
+  font-family: "Cascadia Code", Menlo, Consolas, monospace;
+  font-size: 11px;
+  letter-spacing: 0.3em;
+  opacity: 0.55;
+}
+
+.asteroid-planet-title {
+  width: fit-content;
+  max-width: none;
+  margin: 0;
+  white-space: nowrap;
+  color: #f2f0ea;
+  font-family: "Cascadia Code", "Noto Sans SC", "Microsoft YaHei", monospace;
+  font-size: clamp(32px, 5vw, 58px) !important;
+  font-weight: 300;
+  line-height: 1.08 !important;
+  letter-spacing: -0.04em;
+}
+
+.asteroid-planet-sub {
+  max-width: 560px;
+  margin: 18px 0 0;
+  color: rgba(242, 240, 234, 0.62);
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.asteroid-planet-help {
+  margin: 12px 0 0;
+  color: rgba(242, 240, 234, 0.42);
+  font-family: "Cascadia Code", "Noto Sans SC", monospace;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+}
+
+.asteroid-planet-loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: rgba(242, 240, 234, 0.64);
+  font-family: "Cascadia Code", "Noto Sans SC", monospace;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+}
+
+@media screen and (max-width: 768px) {
+  .blog-scene-switch { top: 12px; right: 14px; }
+  .blog-scene-switch button { padding: 7px 9px; font-size: 11px; }
+  .asteroid-planet-copy { left: 20px; right: 20px; bottom: 6%; }
+  .asteroid-planet-title { font-size: clamp(28px, 7.4vw, 40px) !important; }
+  .asteroid-planet-sub { font-size: 12px; }
+  .asteroid-planet-help { font-size: 10px; line-height: 1.7; }
+}

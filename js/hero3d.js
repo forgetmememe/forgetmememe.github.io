@@ -477,6 +477,7 @@
     window.removeEventListener('keydown', state.onKeyDown);
     window.removeEventListener('keyup', state.onKeyUp);
     document.removeEventListener('pointermove', state.onPointer);
+    document.removeEventListener('blog:scene-change', state.onSceneChange);
     if (state.renderer) {
       state.renderer.dispose();
     }
@@ -554,6 +555,7 @@
     var THREE = window.THREE;
     var canvas = bg.querySelector('.h3d-canvas');
     var hasHero = !!root;
+    var sceneSuspended = document.body.getAttribute('data-active-scene') === 'planet';
     var renderer, scene, camera, car, wheels = [], clock;
     var keys = { t: 0, b: 0, l: 0, r: 0 };
     var carState = { heading: 0, speed: 0, pos: new THREE.Vector3(0, 0, 0) };
@@ -1194,7 +1196,7 @@
     }
 
     function onDown(e) {
-      if (!root || (e.target && e.target.closest && e.target.closest('a, button')) ) return;
+      if (!root || sceneSuspended || (e.target && e.target.closest && e.target.closest('a, button, .asteroid-planet-mount, .blog-scene-switch')) ) return;
       pointer.dragging = true;
       pointer.lastX = e.clientX;
       root.classList.add('h3d-driving');
@@ -1204,10 +1206,30 @@
       keys.t = 0;
     }
 
+    function onSceneChange(e) {
+      var suspend = e.detail === 'planet';
+      if (suspend) {
+        sceneSuspended = true;
+        pointer.dragging = false;
+        keys = { t: 0, b: 0, l: 0, r: 0 };
+        if (state && state.raf) cancelAnimationFrame(state.raf);
+        if (state) state.raf = 0;
+      } else if (sceneSuspended) {
+        sceneSuspended = false;
+        if (state && !state.disposed && !state.raf) {
+          if (clock) clock.getDelta();
+          tick();
+        }
+      }
+    }
+
     if (root) {
       root.addEventListener('pointerdown', onDown);
-      root.addEventListener('touchstart', function (e) { e.preventDefault(); }, { passive: false });
+      root.addEventListener('touchstart', function (e) {
+        if (!sceneSuspended) e.preventDefault();
+      }, { passive: false });
     }
+    document.addEventListener('blog:scene-change', onSceneChange);
     window.addEventListener('pointerup', onUp);
     window.addEventListener('resize', resize);
     window.addEventListener('keydown', onKeyDown);
@@ -1227,6 +1249,8 @@
 
     function tick() {
       if (!state || state.disposed) return;
+      state.raf = 0;
+      if (sceneSuspended) return;
       var dt = Math.min(clock ? clock.getDelta() : 0.016, 0.05);
       updateAtmosphere(dt);
 
@@ -1390,7 +1414,8 @@
       onResize: resize,
       onKeyDown: onKeyDown,
       onKeyUp: onKeyUp,
-      onPointer: onPointer
+      onPointer: onPointer,
+      onSceneChange: onSceneChange
     };
 
     camPos.set(carState.pos.x, 4.0, carState.pos.z - 11.5);
@@ -1399,7 +1424,7 @@
     camera.lookAt(camLook);
 
     lastInput = performance.now() - 5000; // 让开场先自己巡航一圈
-    tick();
+    if (!sceneSuspended) tick();
   }
 
   function boot() {

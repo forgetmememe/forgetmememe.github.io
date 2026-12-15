@@ -270,6 +270,11 @@
   pointer-events: none;
 }
 
+.is-zoom-mode .asteroid-planet-copy {
+  opacity: var(--zoom-copy, 1);
+  visibility: var(--zoom-copy-visibility, visible);
+}
+
 .asteroid-planet-kicker {
   width: fit-content;
   margin: 0 0 12px;
@@ -326,4 +331,66 @@
   .asteroid-planet-title { font-size: clamp(28px, 7.4vw, 40px) !important; }
   .asteroid-planet-sub { font-size: 12px; }
   .asteroid-planet-help { font-size: 10px; line-height: 1.7; }
+}
+
+/* 连续缩放试验控件 */
+.asteroid-planet-mount.is-zoom-mode {
+  transform-origin: 50% 50%;
+  will-change: transform, opacity;
+}
+
+.blog-zoom-control {
+  position: absolute;
+  top: 18px;
+  right: 26px;
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid rgba(151, 224, 234, 0.22);
+  border-radius: 6px;
+  background: rgba(4, 12, 18, 0.74);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  pointer-events: auto;
+}
+
+.blog-zoom-control button {
+  appearance: none;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: rgba(100, 211, 225, 0.08);
+  color: #e9fcff;
+  font: 300 21px/1 Consolas, monospace;
+  cursor: pointer;
+}
+
+.blog-zoom-control button:hover { background: rgba(100, 211, 225, 0.24); }
+.blog-zoom-value {
+  min-width: 42px;
+  color: rgba(224, 247, 250, 0.78);
+  font: 11px/1 "Cascadia Code", "Noto Sans SC", monospace;
+  text-align: center;
+}
+
+.blog-zoom-control a {
+  margin-left: 4px;
+  padding: 7px 9px;
+  border-left: 1px solid rgba(151, 224, 234, 0.18);
+  color: rgba(213, 240, 245, 0.64) !important;
+  font-size: 11px;
+  line-height: 1;
+}
+
+.blog-zoom-control a:hover { color: #fff !important; }
+
+@media screen and (max-width: 768px) {
+  .blog-zoom-control { top: 12px; right: 14px; }
+  .blog-zoom-control button { width: 26px; height: 26px; }
+  .blog-zoom-control a { padding: 7px 6px; }
 }

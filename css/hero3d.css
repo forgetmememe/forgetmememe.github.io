@@ -78,7 +78,7 @@
 .h3d-title {
   position: relative;
   margin: 0 0 12px !important;
-  font-size: clamp(26px, 5vw, 44px) !important;
+  font-size: clamp(30px, 5.6vw, 50px) !important;
   line-height: 1.12 !important;
   font-weight: 800;
   letter-spacing: -0.01em;

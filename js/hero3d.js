@@ -331,28 +331,32 @@
     ctx.scale(ratio, ratio);
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
-    // 淡字形底只负责可读性，主体仍由代码字符堆叠
-    ctx.font = '800 ' + fontSize + 'px "Noto Sans SC", "Microsoft YaHei", sans-serif';
-    ctx.fillStyle = 'rgba(221, 251, 255, 0.28)';
+    // 字形底保证轮廓清晰；代码字符保持足够大，避免密集排列变成白色噪点
+    ctx.font = '900 ' + fontSize + 'px "Noto Sans SC", "Microsoft YaHei", sans-serif';
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = 3.2;
+    ctx.strokeStyle = 'rgba(1, 7, 13, 0.92)';
+    ctx.strokeText(text, 2, height / 2, width - 4);
+    ctx.fillStyle = 'rgba(226, 252, 255, 0.68)';
     ctx.fillText(text, 2, height / 2, width - 4);
-    ctx.lineWidth = 0.65;
-    ctx.strokeStyle = 'rgba(202, 250, 252, 0.38)';
+    ctx.lineWidth = 0.7;
+    ctx.strokeStyle = 'rgba(240, 255, 255, 0.86)';
     ctx.strokeText(text, 2, height / 2, width - 4);
     ctx.textAlign = 'center';
     var chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789{}<>[]=+*/;';
-    var colors = ['#f4ffff', '#c8f8fb', '#8fe5ed', '#ddd4ff', '#b4d7e5'];
-    var step = Math.max(2.6, fontSize / 13);
+    var colors = ['#ffffff', '#d6fbff', '#91e6ee', '#c9c0f4', '#b8d9e8'];
+    var step = Math.max(4.4, fontSize / 7.2);
 
     for (var y = step / 2; y < height; y += step) {
       for (var x = step / 2; x < width; x += step) {
         var alpha = pixels[(Math.floor(y) * width + Math.floor(x)) * 4 + 3];
-        if (alpha < 70) continue;
+        if (alpha < 100) continue;
         var char = chars.charAt(Math.floor(Math.random() * chars.length));
-        var size = fontSize * (0.125 + Math.random() * 0.03);
+        var size = fontSize * (0.14 + Math.random() * 0.025);
         ctx.font = '700 ' + size + 'px Consolas, "Courier New", monospace';
         ctx.fillStyle = colors[Math.floor(Math.random() * colors.length)];
-        ctx.globalAlpha = 0.88 + Math.random() * 0.12;
-        ctx.fillText(char, x + (Math.random() - 0.5) * 0.6, y + (Math.random() - 0.5) * 0.6);
+        ctx.globalAlpha = 0.55 + Math.random() * 0.30;
+        ctx.fillText(char, x, y);
       }
     }
     ctx.globalAlpha = 1;

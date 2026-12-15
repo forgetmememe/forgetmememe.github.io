@@ -329,22 +329,30 @@
 
     var ctx = canvas.getContext('2d');
     ctx.scale(ratio, ratio);
-    ctx.textAlign = 'center';
+    ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
+    // 淡字形底只负责可读性，主体仍由代码字符堆叠
+    ctx.font = '800 ' + fontSize + 'px "Noto Sans SC", "Microsoft YaHei", sans-serif';
+    ctx.fillStyle = 'rgba(221, 251, 255, 0.28)';
+    ctx.fillText(text, 2, height / 2, width - 4);
+    ctx.lineWidth = 0.65;
+    ctx.strokeStyle = 'rgba(202, 250, 252, 0.38)';
+    ctx.strokeText(text, 2, height / 2, width - 4);
+    ctx.textAlign = 'center';
     var chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789{}<>[]=+*/;';
-    var colors = ['#e9ffff', '#a5edf1', '#69cbd7', '#c6b8ef', '#8fb5c9'];
-    var step = Math.max(3, Math.round(fontSize / 10));
+    var colors = ['#f4ffff', '#c8f8fb', '#8fe5ed', '#ddd4ff', '#b4d7e5'];
+    var step = Math.max(2.6, fontSize / 13);
 
     for (var y = step / 2; y < height; y += step) {
       for (var x = step / 2; x < width; x += step) {
         var alpha = pixels[(Math.floor(y) * width + Math.floor(x)) * 4 + 3];
         if (alpha < 70) continue;
         var char = chars.charAt(Math.floor(Math.random() * chars.length));
-        var size = fontSize * (0.105 + Math.random() * 0.045);
+        var size = fontSize * (0.125 + Math.random() * 0.03);
         ctx.font = '700 ' + size + 'px Consolas, "Courier New", monospace';
         ctx.fillStyle = colors[Math.floor(Math.random() * colors.length)];
-        ctx.globalAlpha = 0.72 + Math.random() * 0.28;
-        ctx.fillText(char, x + (Math.random() - 0.5) * 1.4, y + (Math.random() - 0.5) * 1.4);
+        ctx.globalAlpha = 0.88 + Math.random() * 0.12;
+        ctx.fillText(char, x + (Math.random() - 0.5) * 0.6, y + (Math.random() - 0.5) * 0.6);
       }
     }
     ctx.globalAlpha = 1;

@@ -292,17 +292,20 @@
 
   function renderCodeTitle(element, text) {
     if (!element || !text) return;
+    if (element._codeTitleCleanup) element._codeTitleCleanup();
+    var wasDropped = element.getAttribute('data-dropped') === 'true';
 
     var rect = element.getBoundingClientRect();
     var fontSize = parseFloat(window.getComputedStyle(element).fontSize) || 44;
     var width = Math.max(260, Math.round(rect.width));
     var height = Math.ceil(fontSize * 1.35);
+    var ratio = Math.min(window.devicePixelRatio || 1, 2);
     var mask = document.createElement('canvas');
     mask.width = width;
     mask.height = height;
     var mg = mask.getContext('2d');
     mg.fillStyle = '#ffffff';
-    mg.font = '800 ' + fontSize + 'px "Noto Sans SC", "Microsoft YaHei", sans-serif';
+    mg.font = '900 ' + fontSize + 'px "Noto Sans SC", "Microsoft YaHei", sans-serif';
     mg.textBaseline = 'middle';
     mg.fillText(text, 2, height / 2, width - 4);
     var pixels = mg.getImageData(0, 0, width, height).data;
@@ -311,55 +314,159 @@
     element.classList.add('h3d-title-particles');
     element.setAttribute('aria-label', text);
     element.setAttribute('data-title', text);
+    element.setAttribute('title', wasDropped ? text : '点击掉落代码字母');
 
     var accessible = document.createElement('span');
     accessible.className = 'h3d-title-accessible';
     accessible.textContent = text;
     element.appendChild(accessible);
 
-    var canvas = document.createElement('canvas');
-    canvas.className = 'h3d-code-title-canvas';
-    canvas.setAttribute('aria-hidden', 'true');
-    var ratio = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = Math.round(width * ratio);
-    canvas.height = Math.round(height * ratio);
-    canvas.style.width = width + 'px';
-    canvas.style.height = height + 'px';
-    element.appendChild(canvas);
+    function makeCanvas(className) {
+      var canvas = document.createElement('canvas');
+      canvas.className = className;
+      canvas.setAttribute('aria-hidden', 'true');
+      canvas.width = Math.round(width * ratio);
+      canvas.height = Math.round(height * ratio);
+      canvas.style.width = width + 'px';
+      canvas.style.height = height + 'px';
+      element.appendChild(canvas);
+      var context = canvas.getContext('2d');
+      context.scale(ratio, ratio);
+      return { canvas: canvas, context: context };
+    }
 
-    var ctx = canvas.getContext('2d');
-    ctx.scale(ratio, ratio);
+    var base = makeCanvas('h3d-code-title-canvas');
+    var ctx = base.context;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
-    // 字形底保证轮廓清晰；代码字符保持足够大，避免密集排列变成白色噪点
     ctx.font = '900 ' + fontSize + 'px "Noto Sans SC", "Microsoft YaHei", sans-serif';
     ctx.lineJoin = 'round';
     ctx.lineWidth = 4;
     ctx.strokeStyle = 'rgba(1, 7, 13, 0.96)';
     ctx.strokeText(text, 2, height / 2, width - 4);
-    ctx.fillStyle = 'rgba(232, 253, 255, 0.80)';
+    ctx.fillStyle = 'rgba(232, 253, 255, 0.94)';
     ctx.fillText(text, 2, height / 2, width - 4);
     ctx.lineWidth = 0.7;
     ctx.strokeStyle = 'rgba(240, 255, 255, 0.86)';
     ctx.strokeText(text, 2, height / 2, width - 4);
-    ctx.textAlign = 'center';
+
+    var surface = makeCanvas('h3d-code-particle-canvas');
+    var sg = surface.context;
+    sg.textAlign = 'center';
+    sg.textBaseline = 'middle';
     var chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789{}<>[]=+*/;';
-    var colors = ['#ffffff', '#d6fbff', '#91e6ee', '#c9c0f4', '#b8d9e8'];
-    var step = Math.max(5.2, fontSize / 6.4);
+    var colors = ['#073e4b', '#0a6170', '#334768', '#5d477e', '#efffff'];
+    var step = Math.max(5.8, fontSize / 6.2);
+    var particles = [];
 
     for (var y = step / 2; y < height; y += step) {
       for (var x = step / 2; x < width; x += step) {
         var alpha = pixels[(Math.floor(y) * width + Math.floor(x)) * 4 + 3];
         if (alpha < 100) continue;
-        var char = chars.charAt(Math.floor(Math.random() * chars.length));
-        var size = fontSize * (0.15 + Math.random() * 0.02);
-        ctx.font = '700 ' + size + 'px Consolas, "Courier New", monospace';
-        ctx.fillStyle = colors[Math.floor(Math.random() * colors.length)];
-        ctx.globalAlpha = 0.48 + Math.random() * 0.20;
-        ctx.fillText(char, x, y);
+        particles.push({
+          x: x, y: y,
+          char: chars.charAt(Math.floor(Math.random() * chars.length)),
+          size: fontSize * (0.19 + Math.random() * 0.025),
+          color: colors[Math.floor(Math.random() * colors.length)],
+          opacity: 0.76 + Math.random() * 0.22,
+          baseOpacity: 0,
+          vx: 0, vy: 0, gravity: 0,
+          rotation: 0, spin: 0, delay: 0
+        });
       }
     }
-    ctx.globalAlpha = 1;
+
+    function drawParticle(p) {
+      sg.save();
+      sg.translate(p.x, p.y);
+      sg.rotate(p.rotation);
+      sg.globalAlpha = p.opacity;
+      sg.font = '700 ' + p.size + 'px Consolas, "Courier New", monospace';
+      sg.fillStyle = p.color;
+      sg.fillText(p.char, 0, 0);
+      sg.restore();
+    }
+
+    particles.forEach(function (p) {
+      p.baseOpacity = p.opacity;
+      if (!wasDropped) drawParticle(p);
+    });
+    if (wasDropped) surface.canvas.style.display = 'none';
+
+    var raf = 0;
+    var dropped = wasDropped;
+    function dropAll() {
+      if (dropped) return;
+      dropped = true;
+      element.setAttribute('data-dropped', 'true');
+      element.setAttribute('title', text);
+      element.classList.add('h3d-code-title-dropped');
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        sg.clearRect(0, 0, width, height);
+        surface.canvas.style.display = 'none';
+        return;
+      }
+      var start = performance.now();
+      var last = start;
+      particles.forEach(function (p) {
+        p.vx = (Math.random() - 0.5) * 70;
+        p.vy = 15 + Math.random() * 75;
+        p.gravity = 580 + Math.random() * 260;
+        p.spin = (Math.random() - 0.5) * 7;
+        p.delay = Math.random() * 120;
+      });
+      function frame(now) {
+        var elapsed = now - start;
+        var dt = Math.min((now - last) / 1000, 0.034);
+        last = now;
+        sg.clearRect(0, 0, width, height);
+        particles.forEach(function (p) {
+          var local = elapsed - p.delay;
+          if (local > 0) {
+            p.vy += p.gravity * dt;
+            p.x += p.vx * dt;
+            p.y += p.vy * dt;
+            p.rotation += p.spin * dt;
+            p.opacity = p.baseOpacity * Math.max(0, 1 - Math.max(0, local - 480) / 900);
+          }
+          if (p.opacity > 0) drawParticle(p);
+        });
+        if (elapsed < 1700) {
+          raf = requestAnimationFrame(frame);
+        } else {
+          sg.clearRect(0, 0, width, height);
+          surface.canvas.style.display = 'none';
+          raf = 0;
+        }
+      }
+      raf = requestAnimationFrame(frame);
+    }
+
+    function onClick(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      dropAll();
+    }
+    function onPointerDown(e) { e.stopPropagation(); }
+    function onKeyDown(e) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        dropAll();
+      }
+    }
+    if (!wasDropped) {
+      element.tabIndex = 0;
+      element.addEventListener('click', onClick);
+      element.addEventListener('pointerdown', onPointerDown);
+      element.addEventListener('keydown', onKeyDown);
+    }
+    element._codeTitleCleanup = function () {
+      if (raf) cancelAnimationFrame(raf);
+      element.removeEventListener('click', onClick);
+      element.removeEventListener('pointerdown', onPointerDown);
+      element.removeEventListener('keydown', onKeyDown);
+      element._codeTitleCleanup = null;
+    };
   }
 
   function destroy() {
@@ -372,6 +479,10 @@
     document.removeEventListener('pointermove', state.onPointer);
     if (state.renderer) {
       state.renderer.dispose();
+    }
+    if (state.root) {
+      var title = state.root.querySelector('.h3d-title');
+      if (title && title._codeTitleCleanup) title._codeTitleCleanup();
     }
     if (state.root && state.root.parentNode) state.root.parentNode.removeChild(state.root);
     if (state.bg && state.bg.parentNode) state.bg.parentNode.removeChild(state.bg);

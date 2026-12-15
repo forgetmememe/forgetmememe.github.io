@@ -105,12 +105,29 @@
   border: 0;
 }
 
-.h3d-code-title-canvas {
+.h3d-code-title-canvas,
+.h3d-code-particle-canvas {
   display: block;
   max-width: 100%;
   height: auto;
-  pointer-events: none;
+  pointer-events: auto;
+  cursor: pointer;
   filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.95)) drop-shadow(0 0 12px rgba(0, 0, 0, 0.65));
+}
+
+.h3d-code-particle-canvas {
+  position: absolute;
+  inset: 0;
+}
+
+.h3d-title-particles:focus-visible {
+  outline: 1px solid rgba(142, 231, 240, 0.7);
+  outline-offset: 5px;
+}
+
+.h3d-code-title-dropped,
+.h3d-code-title-dropped canvas {
+  cursor: default;
 }
 
 .h3d-sub {

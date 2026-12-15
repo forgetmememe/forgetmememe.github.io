@@ -394,3 +394,48 @@
   .blog-zoom-control button { width: 26px; height: 26px; }
   .blog-zoom-control a { padding: 7px 6px; }
 }
+
+/* 宇宙视角：星球挂在 body 上做固定背景，滚到正文时仍在内容后面 */
+.asteroid-planet-mount.is-planet-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  transform-origin: 50% 50%;
+  will-change: transform, opacity;
+}
+
+/* 读正文时压一层暗罩，保证卡片上的字看得清 */
+body[data-reading="true"] .asteroid-planet-mount.is-planet-bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(125% 95% at 62% 40%, rgba(4, 8, 13, 0.42), rgba(3, 6, 10, 0.74) 72%);
+  pointer-events: none;
+}
+
+body[data-reading="true"] .asteroid-planet-copy {
+  opacity: 0 !important;
+  visibility: hidden !important;
+}
+
+/* 控件提到视口层级，不随首屏滚走 */
+.blog-zoom-control.is-fixed {
+  position: fixed;
+  top: 70px;
+}
+
+/* 读正文时控件缩成一个小「±」，别压在卡片文字上 */
+body[data-reading="true"] .blog-zoom-control.is-fixed {
+  top: 66px;
+  right: 16px;
+  opacity: 0.42;
+  transition: opacity 0.2s ease;
+}
+body[data-reading="true"] .blog-zoom-control.is-fixed:hover { opacity: 1; }
+body[data-reading="true"] .blog-zoom-control.is-fixed a,
+body[data-reading="true"] .blog-zoom-control.is-fixed .blog-zoom-value { display: none; }
+
+@media screen and (max-width: 768px) {
+  .blog-zoom-control.is-fixed { top: 60px; }
+  body[data-reading="true"] .blog-zoom-control.is-fixed { top: 56px; right: 10px; }
+}

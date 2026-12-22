@@ -1,3 +1,8 @@
+https://forgetmememe.github.io/2022/12/16/docker-linux-cheatsheet/
+https://forgetmememe.github.io/2022/10/06/langgraph-checkpointer-postgres/
+https://forgetmememe.github.io/2022/09/22/fastapi-layered-architecture/
+https://forgetmememe.github.io/2022/09/11/python-oop-advanced/
+https://forgetmememe.github.io/2022/09/08/python-basics-containers-functions/
 https://forgetmememe.github.io/2022/10/01/why-i-keep-a-tech-wiki/
 https://forgetmememe.github.io/2026/12/13/silent-bugs-powershell-yaml-replace/
 https://forgetmememe.github.io/2026/12/13/hexo8-stellar-github-pages/
@@ -20,6 +25,8 @@ https://forgetmememe.github.io/tags/TypeScript/
 https://forgetmememe.github.io/tags/Docker/
 https://forgetmememe.github.io/tags/SSE/
 https://forgetmememe.github.io/tags/%E5%A4%A7%E6%A8%A1%E5%9E%8B/
+https://forgetmememe.github.io/tags/Linux/
+https://forgetmememe.github.io/tags/Python/
 https://forgetmememe.github.io/categories/%E5%B7%A5%E7%A8%8B%E5%AE%9E%E8%B7%B5/
 https://forgetmememe.github.io/categories/%E7%AC%94%E8%AE%B0/
 https://forgetmememe.github.io/categories/%E8%B8%A9%E5%9D%91%E8%AE%B0%E5%BD%95/

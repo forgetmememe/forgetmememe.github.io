@@ -56,24 +56,6 @@
   </url>
   
   <url>
-    <loc>https://forgetmememe.github.io/2026/12/13/silent-bugs-powershell-yaml-replace/</loc>
-    
-    <lastmod>2026-12-22</lastmod>
-    
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  
-  <url>
-    <loc>https://forgetmememe.github.io/2026/12/13/hexo8-stellar-github-pages/</loc>
-    
-    <lastmod>2026-12-22</lastmod>
-    
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  
-  <url>
     <loc>https://forgetmememe.github.io/roadmap/index.html</loc>
     
     <lastmod>2026-12-22</lastmod>
@@ -99,41 +81,6 @@
     <priority>1.0</priority>
   </url>
 
-  
-  <url>
-    <loc>https://forgetmememe.github.io/tags/Milvus/</loc>
-    <lastmod>2026-12-22</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.2</priority>
-  </url>
-  
-  <url>
-    <loc>https://forgetmememe.github.io/tags/RAG/</loc>
-    <lastmod>2026-12-22</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.2</priority>
-  </url>
-  
-  <url>
-    <loc>https://forgetmememe.github.io/tags/%E6%B7%B7%E5%90%88%E6%A3%80%E7%B4%A2/</loc>
-    <lastmod>2026-12-22</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.2</priority>
-  </url>
-  
-  <url>
-    <loc>https://forgetmememe.github.io/tags/%E5%90%91%E9%87%8F%E6%95%B0%E6%8D%AE%E5%BA%93/</loc>
-    <lastmod>2026-12-22</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.2</priority>
-  </url>
-  
-  <url>
-    <loc>https://forgetmememe.github.io/tags/DeepSeek/</loc>
-    <lastmod>2026-12-22</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.2</priority>
-  </url>
   
   <url>
     <loc>https://forgetmememe.github.io/tags/FastAPI/</loc>
@@ -237,13 +184,6 @@
   
   <url>
     <loc>https://forgetmememe.github.io/categories/%E7%AC%94%E8%AE%B0/</loc>
-    <lastmod>2026-12-22</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.2</priority>
-  </url>
-  
-  <url>
-    <loc>https://forgetmememe.github.io/categories/%E8%B8%A9%E5%9D%91%E8%AE%B0%E5%BD%95/</loc>
     <lastmod>2026-12-22</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>

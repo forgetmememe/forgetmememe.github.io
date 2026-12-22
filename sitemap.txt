@@ -4,16 +4,9 @@ https://forgetmememe.github.io/2022/09/22/fastapi-layered-architecture/
 https://forgetmememe.github.io/2022/09/11/python-oop-advanced/
 https://forgetmememe.github.io/2022/09/08/python-basics-containers-functions/
 https://forgetmememe.github.io/2022/10/01/why-i-keep-a-tech-wiki/
-https://forgetmememe.github.io/2026/12/13/silent-bugs-powershell-yaml-replace/
-https://forgetmememe.github.io/2026/12/13/hexo8-stellar-github-pages/
 https://forgetmememe.github.io/roadmap/index.html
 https://forgetmememe.github.io/about/index.html
 https://forgetmememe.github.io/
-https://forgetmememe.github.io/tags/Milvus/
-https://forgetmememe.github.io/tags/RAG/
-https://forgetmememe.github.io/tags/%E6%B7%B7%E5%90%88%E6%A3%80%E7%B4%A2/
-https://forgetmememe.github.io/tags/%E5%90%91%E9%87%8F%E6%95%B0%E6%8D%AE%E5%BA%93/
-https://forgetmememe.github.io/tags/DeepSeek/
 https://forgetmememe.github.io/tags/FastAPI/
 https://forgetmememe.github.io/tags/SQLAlchemy/
 https://forgetmememe.github.io/tags/PostgreSQL/
@@ -29,4 +22,3 @@ https://forgetmememe.github.io/tags/Linux/
 https://forgetmememe.github.io/tags/Python/
 https://forgetmememe.github.io/categories/%E5%B7%A5%E7%A8%8B%E5%AE%9E%E8%B7%B5/
 https://forgetmememe.github.io/categories/%E7%AC%94%E8%AE%B0/
-https://forgetmememe.github.io/categories/%E8%B8%A9%E5%9D%91%E8%AE%B0%E5%BD%95/

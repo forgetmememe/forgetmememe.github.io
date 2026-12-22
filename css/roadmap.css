@@ -1,0 +1,973 @@
+/* 学习路线页：时间线、阶段卡片、代码块、勾选与日志。全部样式限定在 #roadmap-app 内，避免影响正文。 */
+
+#roadmap-app {
+  --rm-line: rgba(77, 216, 238, 0.28);
+  --rm-border: rgba(130, 205, 220, 0.14);
+  --rm-panel: rgba(9, 15, 24, 0.64);
+  --rm-panel-2: rgba(11, 19, 30, 0.8);
+  --rm-cyan: #4dd8ee;
+  --rm-cyan-strong: #22d3ee;
+  --rm-violet: #a78bfa;
+  --rm-text: rgba(230, 244, 248, 0.9);
+  --rm-muted: rgba(170, 205, 216, 0.62);
+  position: relative;
+  margin-top: 4px;
+  color: var(--rm-text);
+  font-family: "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+}
+
+#roadmap-app *,
+#roadmap-app *::before,
+#roadmap-app *::after {
+  box-sizing: border-box;
+}
+
+#roadmap-app .rm-loading {
+  padding: 28px 18px;
+  border: 1px dashed var(--rm-border);
+  border-radius: 14px;
+  color: var(--rm-muted);
+  font-size: 13px;
+  text-align: center;
+}
+
+/* ---------- 头部总览 ---------- */
+#roadmap-app .rm-hero {
+  position: relative;
+  overflow: hidden;
+  padding: 22px 22px 18px;
+  border-radius: 18px;
+  border: 1px solid rgba(94, 220, 235, 0.2);
+  background:
+    radial-gradient(120% 140% at 100% 0%, rgba(77, 216, 238, 0.15), transparent 55%),
+    radial-gradient(90% 120% at 0% 100%, rgba(167, 139, 250, 0.14), transparent 60%),
+    linear-gradient(160deg, rgba(12, 24, 36, 0.94), rgba(7, 12, 20, 0.9));
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+#roadmap-app .rm-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(120, 220, 238, 0.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(120, 220, 238, 0.055) 1px, transparent 1px);
+  background-size: 28px 28px;
+  -webkit-mask-image: radial-gradient(120% 120% at 85% 0%, #000 0%, transparent 72%);
+  mask-image: radial-gradient(120% 120% at 85% 0%, #000 0%, transparent 72%);
+  pointer-events: none;
+}
+
+#roadmap-app .rm-hero > * {
+  position: relative;
+  z-index: 1;
+}
+
+#roadmap-app .rm-kicker {
+  margin: 0 0 8px;
+  font-family: "Cascadia Code", Consolas, Menlo, monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.22em;
+  color: rgba(128, 230, 243, 0.78);
+}
+
+#roadmap-app .rm-hero-title {
+  margin: 0;
+  font-family: "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  font-size: clamp(21px, 3.4vw, 28px);
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: 0.02em;
+  color: #f1fbfd;
+}
+
+#roadmap-app .rm-hero-title span {
+  margin-left: 8px;
+  color: transparent;
+  background-image: linear-gradient(100deg, #96ecf6, #b7a8fb);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+#roadmap-app .rm-sub {
+  margin: 8px 0 0 !important;
+  font-size: 13px;
+  line-height: 1.8;
+  color: rgba(205, 229, 236, 0.72);
+}
+
+#roadmap-app .rm-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 16px;
+}
+
+#roadmap-app .rm-stat {
+  padding: 10px 10px 9px;
+  border-radius: 10px;
+  border: 1px solid rgba(140, 215, 230, 0.1);
+  background: rgba(255, 255, 255, 0.032);
+}
+
+#roadmap-app .rm-stat b {
+  display: block;
+  font-family: "Cascadia Code", Consolas, monospace;
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: #ecfeff;
+  letter-spacing: 0.01em;
+}
+
+#roadmap-app .rm-stat span {
+  display: block;
+  margin-top: 3px;
+  font-size: 10.5px;
+  line-height: 1.4;
+  color: rgba(176, 209, 219, 0.6);
+}
+
+#roadmap-app .rm-progress {
+  position: relative;
+  height: 6px;
+  margin-top: 14px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+}
+
+#roadmap-app .rm-progress-fill {
+  display: block;
+  width: 0;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #22d3ee, #7dd3fc 60%, #a78bfa);
+  box-shadow: 0 0 14px rgba(34, 211, 238, 0.45);
+  transition: width 0.35s ease;
+}
+
+#roadmap-app .rm-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  margin-top: 14px;
+}
+
+#roadmap-app .rm-tool {
+  appearance: none;
+  padding: 5px 10px;
+  border-radius: 7px;
+  border: 1px solid rgba(34, 211, 238, 0.2);
+  background: rgba(34, 211, 238, 0.06);
+  color: rgba(198, 244, 252, 0.86);
+  font-family: inherit;
+  font-size: 11.5px;
+  line-height: 1.4;
+  cursor: pointer;
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+#roadmap-app .rm-tool:hover {
+  background: rgba(34, 211, 238, 0.15);
+  border-color: rgba(34, 211, 238, 0.42);
+  color: #effdff;
+}
+
+#roadmap-app .rm-tool-danger {
+  border-color: rgba(255, 160, 160, 0.16);
+  background: rgba(255, 120, 120, 0.05);
+  color: rgba(255, 205, 205, 0.68);
+}
+
+#roadmap-app .rm-tool-danger:hover {
+  background: rgba(255, 120, 120, 0.14);
+  border-color: rgba(255, 140, 140, 0.4);
+  color: #ffe9e9;
+}
+
+#roadmap-app .rm-toolbar-hint {
+  margin-left: auto;
+  font-size: 10.5px;
+  color: rgba(160, 195, 206, 0.46);
+}
+
+/* ---------- 时间线 ---------- */
+#roadmap-app ol.rm-timeline {
+  list-style: none !important;
+  margin: 18px 0 0 !important;
+  padding: 0 !important;
+}
+
+#roadmap-app .rm-node {
+  position: relative;
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: 12px;
+  padding-bottom: 14px;
+}
+
+#roadmap-app .rm-node:last-child {
+  padding-bottom: 0;
+}
+
+/* 竖向时间轴 */
+#roadmap-app .rm-node::before {
+  content: "";
+  position: absolute;
+  left: 21px;
+  top: 44px;
+  bottom: -2px;
+  width: 2px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, rgba(77, 216, 238, 0.3), rgba(77, 216, 238, 0.08));
+}
+
+#roadmap-app .rm-node:last-child::before {
+  display: none;
+}
+
+#roadmap-app .rm-node.is-done::before {
+  background: linear-gradient(180deg, rgba(34, 211, 238, 0.62), rgba(34, 211, 238, 0.16));
+}
+
+#roadmap-app .rm-marker {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  border: 1px solid rgba(120, 222, 238, 0.2);
+  background: linear-gradient(160deg, rgba(13, 25, 38, 0.96), rgba(8, 14, 23, 0.96));
+  font-family: "Cascadia Code", Consolas, monospace;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: rgba(158, 228, 240, 0.78);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
+}
+
+#roadmap-app .rm-node.is-doing .rm-marker {
+  border-color: rgba(34, 211, 238, 0.68);
+  color: #c8fbff;
+  box-shadow: 0 0 0 4px rgba(34, 211, 238, 0.08), 0 0 22px rgba(34, 211, 238, 0.22);
+}
+
+#roadmap-app .rm-node.is-active .rm-marker::after {
+  content: "";
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #67e8f9;
+  box-shadow: 0 0 0 3px rgba(13, 25, 38, 0.9), 0 0 12px rgba(103, 232, 249, 0.9);
+  animation: rm-pulse 1.8s ease-in-out infinite;
+}
+
+#roadmap-app .rm-node.is-done .rm-marker {
+  border-color: rgba(34, 211, 238, 0.55);
+  background: linear-gradient(160deg, rgba(19, 48, 62, 0.95), rgba(11, 27, 38, 0.95));
+  color: #9ff6ff;
+}
+
+@keyframes rm-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.78); }
+}
+
+/* ---------- 阶段卡片 ---------- */
+#roadmap-app .rm-card {
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 14px;
+  border: 1px solid var(--rm-border);
+  background: var(--rm-panel);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+#roadmap-app .rm-node.is-open .rm-card {
+  border-color: rgba(94, 220, 235, 0.3);
+  background: var(--rm-panel-2);
+}
+
+#roadmap-app .rm-node.is-done .rm-card {
+  border-color: rgba(34, 211, 238, 0.24);
+}
+
+#roadmap-app .rm-head {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 14px 16px 13px;
+  appearance: none;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+#roadmap-app .rm-head:hover {
+  background: rgba(77, 216, 238, 0.035);
+}
+
+#roadmap-app .rm-head-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+#roadmap-app .rm-date {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(34, 211, 238, 0.18);
+  background: rgba(34, 211, 238, 0.08);
+  font-family: "Cascadia Code", Consolas, monospace;
+  font-size: 10.5px;
+  line-height: 1.4;
+  letter-spacing: 0.02em;
+  color: rgba(158, 236, 248, 0.86);
+  white-space: nowrap;
+}
+
+#roadmap-app .rm-status {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(160, 185, 195, 0.14);
+  background: rgba(160, 185, 195, 0.07);
+  font-size: 10.5px;
+  line-height: 1.4;
+  color: rgba(180, 205, 214, 0.6);
+  white-space: nowrap;
+}
+
+#roadmap-app .rm-status.is-active {
+  border-color: rgba(103, 232, 249, 0.38);
+  background: rgba(34, 211, 238, 0.12);
+  color: #c8fbff;
+}
+
+#roadmap-app .rm-status.is-doing {
+  border-color: rgba(167, 139, 250, 0.34);
+  background: rgba(167, 139, 250, 0.12);
+  color: #e2d8ff;
+}
+
+#roadmap-app .rm-status.is-done {
+  border-color: rgba(34, 211, 238, 0.45);
+  background: rgba(34, 211, 238, 0.16);
+  color: #9ff6ff;
+}
+
+#roadmap-app .rm-chevron {
+  position: relative;
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-left: auto;
+  border-right: 1.5px solid rgba(150, 220, 232, 0.65);
+  border-bottom: 1.5px solid rgba(150, 220, 232, 0.65);
+  transform: rotate(45deg) translateY(-2px);
+  transition: transform 0.22s ease;
+}
+
+#roadmap-app .rm-node.is-open .rm-chevron {
+  transform: rotate(-135deg) translateY(-1px);
+}
+
+#roadmap-app .rm-title {
+  margin: 9px 0 7px;
+  font-size: 16px;
+  font-weight: 650;
+  line-height: 1.4;
+  letter-spacing: 0.015em;
+  color: #f0fbfd;
+}
+
+#roadmap-app .rm-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+#roadmap-app .rm-tag {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.045);
+  font-family: "Cascadia Code", "Noto Sans SC", monospace;
+  font-size: 10px;
+  line-height: 1.5;
+  color: rgba(184, 218, 228, 0.58);
+}
+
+/* 展开区域 */
+#roadmap-app .rm-body {
+  display: none;
+  padding: 0 16px 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.055);
+}
+
+#roadmap-app .rm-node.is-open .rm-body {
+  display: block;
+  animation: rm-fade 0.22s ease;
+}
+
+@keyframes rm-fade {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+#roadmap-app .rm-goal {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+  font-size: 12.5px;
+  line-height: 1.75;
+  color: rgba(218, 238, 243, 0.82);
+}
+
+#roadmap-app .rm-goal + .rm-goal {
+  margin-top: 4px;
+}
+
+#roadmap-app .rm-label {
+  flex: 0 0 auto;
+  height: fit-content;
+  margin-top: 3px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  border: 1px solid rgba(34, 211, 238, 0.22);
+  background: rgba(34, 211, 238, 0.08);
+  font-size: 10px;
+  line-height: 1.5;
+  letter-spacing: 0.08em;
+  color: rgba(160, 238, 248, 0.86);
+}
+
+#roadmap-app .rm-outcome .rm-label {
+  border-color: rgba(167, 139, 250, 0.26);
+  background: rgba(167, 139, 250, 0.1);
+  color: rgba(213, 200, 255, 0.86);
+}
+
+/* 选项卡 */
+#roadmap-app .rm-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  margin: 14px 0 10px;
+  padding: 3px;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+#roadmap-app .rm-tab {
+  flex: 1 1 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 8px;
+  appearance: none;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: rgba(196, 222, 230, 0.62);
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 1.3;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+#roadmap-app .rm-tab b {
+  font-family: "Cascadia Code", Consolas, monospace;
+  font-size: 10px;
+  font-weight: 400;
+  color: rgba(140, 215, 228, 0.66);
+}
+
+#roadmap-app .rm-tab:hover {
+  color: #e6fbfe;
+}
+
+#roadmap-app .rm-tab.is-active {
+  background: rgba(34, 211, 238, 0.14);
+  color: #d2fcff;
+  box-shadow: inset 0 0 0 1px rgba(34, 211, 238, 0.28);
+}
+
+#roadmap-app .rm-tab.is-active b {
+  color: #8deef8;
+}
+
+#roadmap-app .rm-pane {
+  display: none;
+}
+
+#roadmap-app .rm-pane.is-active {
+  display: block;
+}
+
+/* ---------- 学习过程步骤 ---------- */
+#roadmap-app .rm-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+#roadmap-app .rm-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: rgba(255, 255, 255, 0.026);
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease;
+}
+
+#roadmap-app .rm-step:hover {
+  background: rgba(77, 216, 238, 0.055);
+  border-color: rgba(77, 216, 238, 0.12);
+}
+
+#roadmap-app .rm-step input[type="checkbox"] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+#roadmap-app .rm-box {
+  position: relative;
+  flex: 0 0 16px;
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  border-radius: 4px;
+  border: 1.5px solid rgba(140, 220, 235, 0.36);
+  background: rgba(6, 12, 20, 0.6);
+  transition: background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+#roadmap-app .rm-box::after {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 1px;
+  width: 5px;
+  height: 9px;
+  border-right: 2px solid #04202a;
+  border-bottom: 2px solid #04202a;
+  transform: rotate(42deg) scale(0);
+  transition: transform 0.16s ease;
+}
+
+#roadmap-app .rm-step input[type="checkbox"]:checked + .rm-box {
+  border-color: var(--rm-cyan-strong);
+  background: linear-gradient(135deg, #67e8f9, #22d3ee);
+  box-shadow: 0 0 12px rgba(34, 211, 238, 0.35);
+}
+
+#roadmap-app .rm-step input[type="checkbox"]:checked + .rm-box::after {
+  transform: rotate(42deg) scale(1);
+}
+
+#roadmap-app .rm-step input[type="checkbox"]:focus-visible + .rm-box {
+  outline: 2px solid rgba(103, 232, 249, 0.7);
+  outline-offset: 2px;
+}
+
+#roadmap-app .rm-step-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+#roadmap-app .rm-step-title {
+  font-size: 12.5px;
+  line-height: 1.65;
+  color: rgba(228, 242, 246, 0.9);
+  transition: color 0.16s ease;
+}
+
+#roadmap-app .rm-step-detail {
+  font-size: 11px;
+  line-height: 1.6;
+  color: rgba(166, 200, 210, 0.5);
+}
+
+#roadmap-app .rm-step-est {
+  flex: 0 0 auto;
+  margin-top: 2px;
+  font-family: "Cascadia Code", Consolas, monospace;
+  font-size: 10px;
+  line-height: 1.6;
+  color: rgba(140, 212, 226, 0.52);
+  white-space: nowrap;
+}
+
+#roadmap-app .rm-step.is-done {
+  background: rgba(34, 211, 238, 0.045);
+  border-color: rgba(34, 211, 238, 0.12);
+}
+
+#roadmap-app .rm-step.is-done .rm-step-title {
+  color: rgba(180, 212, 222, 0.5);
+  text-decoration: line-through;
+  text-decoration-color: rgba(140, 200, 214, 0.28);
+}
+
+#roadmap-app .rm-step.is-done .rm-step-detail,
+#roadmap-app .rm-step.is-done .rm-step-est {
+  opacity: 0.55;
+}
+
+/* ---------- 整理的代码 ---------- */
+#roadmap-app .rm-code-item {
+  margin-bottom: 12px;
+  overflow: hidden;
+  border-radius: 10px;
+  border: 1px solid rgba(110, 190, 210, 0.14);
+  background: #070d15;
+}
+
+#roadmap-app .rm-code-item:last-child {
+  margin-bottom: 0;
+}
+
+#roadmap-app .rm-code-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  background: rgba(255, 255, 255, 0.035);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+#roadmap-app .rm-code-file {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: "Cascadia Code", Consolas, monospace;
+  font-size: 10.5px;
+  color: rgba(150, 232, 245, 0.85);
+}
+
+#roadmap-app .rm-code-lang {
+  flex: 0 0 auto;
+  font-family: "Cascadia Code", Consolas, monospace;
+  font-size: 9.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(160, 195, 208, 0.45);
+}
+
+#roadmap-app .rm-copy {
+  flex: 0 0 auto;
+  padding: 3px 8px;
+  appearance: none;
+  border: 1px solid rgba(34, 211, 238, 0.2);
+  border-radius: 5px;
+  background: rgba(34, 211, 238, 0.07);
+  color: rgba(190, 240, 250, 0.8);
+  font-family: inherit;
+  font-size: 10.5px;
+  line-height: 1.4;
+  cursor: pointer;
+  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+
+#roadmap-app .rm-copy:hover {
+  background: rgba(34, 211, 238, 0.17);
+  border-color: rgba(34, 211, 238, 0.45);
+  color: #f0fdff;
+}
+
+#roadmap-app .rm-copy.is-copied {
+  border-color: rgba(74, 222, 128, 0.5);
+  background: rgba(74, 222, 128, 0.14);
+  color: #b9f7cf;
+}
+
+#roadmap-app pre.rm-code {
+  margin: 0 !important;
+  padding: 12px 14px !important;
+  max-height: 420px;
+  overflow: auto;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: #cfe9ef;
+  font-family: "Cascadia Code", Consolas, Menlo, monospace;
+  font-size: 11.5px !important;
+  line-height: 1.68 !important;
+  tab-size: 2;
+  white-space: pre;
+}
+
+#roadmap-app pre.rm-code code {
+  display: block;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: inherit !important;
+  font: inherit !important;
+  white-space: pre;
+}
+
+#roadmap-app .rm-code::-webkit-scrollbar,
+#roadmap-app .rm-log-list::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+#roadmap-app .rm-code::-webkit-scrollbar-thumb,
+#roadmap-app .rm-log-list::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: rgba(110, 200, 220, 0.28);
+}
+
+/* ---------- 知识总结 ---------- */
+#roadmap-app .rm-sum-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+#roadmap-app .rm-sum {
+  padding: 9px 12px;
+  border-left: 2px solid rgba(34, 211, 238, 0.45);
+  border-radius: 0 8px 8px 0;
+  background: linear-gradient(90deg, rgba(34, 211, 238, 0.055), rgba(34, 211, 238, 0.008));
+}
+
+#roadmap-app .rm-sum-title {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  margin-bottom: 3px;
+  font-size: 12.5px;
+  font-weight: 650;
+  line-height: 1.5;
+  color: #d8f8fc;
+}
+
+#roadmap-app .rm-sum-title span {
+  font-family: "Cascadia Code", Consolas, monospace;
+  font-size: 10px;
+  font-weight: 400;
+  color: rgba(120, 224, 240, 0.66);
+}
+
+#roadmap-app .rm-sum-body {
+  font-size: 12px;
+  line-height: 1.78;
+  color: rgba(206, 231, 238, 0.76);
+}
+
+/* ---------- 学习日志 ---------- */
+#roadmap-app .rm-log {
+  margin-top: 22px;
+  padding: 16px 16px 14px;
+  border-radius: 14px;
+  border: 1px dashed rgba(120, 210, 230, 0.2);
+  background: rgba(8, 14, 22, 0.52);
+}
+
+#roadmap-app .rm-log-title {
+  font-size: 14px;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  color: #e9fbfe;
+}
+
+#roadmap-app .rm-log-sub {
+  margin-top: 3px;
+  font-size: 11px;
+  line-height: 1.6;
+  color: rgba(160, 195, 206, 0.52);
+}
+
+#roadmap-app .rm-log-list {
+  list-style: none !important;
+  margin: 12px 0 0 !important;
+  padding: 0 !important;
+  max-height: 320px;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+#roadmap-app .rm-log-item {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: 10px;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+#roadmap-app .rm-log-date {
+  font-family: "Cascadia Code", Consolas, monospace;
+  font-size: 10.5px;
+  color: rgba(118, 226, 240, 0.72);
+  white-space: nowrap;
+}
+
+#roadmap-app .rm-log-text {
+  min-width: 0;
+  color: rgba(214, 234, 240, 0.78);
+}
+
+#roadmap-app .rm-log-text b {
+  display: block;
+  font-weight: 550;
+  color: rgba(230, 246, 249, 0.9);
+}
+
+#roadmap-app .rm-log-text em {
+  display: block;
+  margin-top: 1px;
+  font-style: normal;
+  font-size: 11px;
+  line-height: 1.65;
+  color: rgba(160, 197, 208, 0.55);
+}
+
+#roadmap-app .rm-foot {
+  margin: 14px 0 0 !important;
+  font-family: "Cascadia Code", "Noto Sans SC", monospace;
+  font-size: 10.5px;
+  line-height: 1.6;
+  color: rgba(150, 185, 196, 0.42);
+  text-align: right;
+}
+
+/* 学习路线页：宽屏下让主栏更宽、隐藏无用的右栏（本页没有文内标题） */
+@media screen and (min-width: 1216px) {
+  body.rm-page .column-main {
+    flex: 0 0 72%;
+    width: 72%;
+    max-width: 72%;
+  }
+  body.rm-page .column-left {
+    flex: 0 0 24%;
+    width: 24%;
+    max-width: 24%;
+  }
+  body.rm-page .column-right {
+    display: none;
+  }
+}
+
+/* ---------- 响应式 ---------- */
+@media (max-width: 640px) {
+  #roadmap-app .rm-hero {
+    padding: 16px 14px 14px;
+    border-radius: 14px;
+  }
+
+  #roadmap-app .rm-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  #roadmap-app .rm-toolbar-hint {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  #roadmap-app .rm-node {
+    grid-template-columns: 34px minmax(0, 1fr);
+    gap: 9px;
+  }
+
+  #roadmap-app .rm-node::before {
+    left: 16px;
+    top: 34px;
+  }
+
+  #roadmap-app .rm-marker {
+    width: 34px;
+    height: 34px;
+    border-radius: 11px;
+    font-size: 10px;
+  }
+
+  #roadmap-app .rm-head {
+    padding: 12px 12px 11px;
+  }
+
+  #roadmap-app .rm-title {
+    font-size: 15px;
+  }
+
+  #roadmap-app .rm-body {
+    padding: 0 12px 12px;
+  }
+
+  #roadmap-app .rm-tab {
+    flex: 1 1 30%;
+    padding: 7px 4px;
+    font-size: 11px;
+  }
+
+  #roadmap-app .rm-step {
+    flex-wrap: wrap;
+  }
+
+  #roadmap-app .rm-step-est {
+    margin-left: 25px;
+  }
+
+  #roadmap-app pre.rm-code {
+    font-size: 10.5px !important;
+    padding: 10px 11px !important;
+  }
+
+  #roadmap-app .rm-log-item {
+    grid-template-columns: 78px minmax(0, 1fr);
+    gap: 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #roadmap-app .rm-node.is-active .rm-marker::after {
+    animation: none;
+  }
+  #roadmap-app .rm-node.is-open .rm-body {
+    animation: none;
+  }
+  #roadmap-app .rm-progress-fill,
+  #roadmap-app .rm-chevron {
+    transition: none;
+  }
+}

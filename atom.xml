@@ -10,7 +10,7 @@
   <rights>All rights reserved 2026, forgetmememe</rights>
   <subtitle>技术知识积累与复盘</subtitle>
   <title>小溪到大“何”演化过程</title>
-  <updated>2026-12-22T03:29:07.413Z</updated>
+  <updated>2022-12-12T01:00:00.000Z</updated>
   <entry>
     <author>
       <name>forgetmememe</name>
@@ -26,7 +26,7 @@
     <published>2022-12-12T01:00:00.000Z</published>
     <summary>部署阶段常用的 Docker 镜像/容器/数据卷命令、Dockerfile 与 Docker Compose 语法，以及配套的 Linux 常用命令速查。</summary>
     <title>Docker、Docker Compose 与 Linux 常用命令速查</title>
-    <updated>2026-12-22T03:29:07.413Z</updated>
+    <updated>2022-12-12T01:00:00.000Z</updated>
   </entry>
   <entry>
     <author>
@@ -43,7 +43,7 @@
     <published>2022-11-25T01:00:00.000Z</published>
     <summary>拿到一个大模型接口后，从接口地址、请求方式、请求参数、响应参数到代码实现，一步步拆解并接通。</summary>
     <title>调用 AI 接口：从接口分析到代码实现</title>
-    <updated>2026-12-22T03:30:27.754Z</updated>
+    <updated>2022-11-25T01:00:00.000Z</updated>
   </entry>
   <entry>
     <author>
@@ -59,7 +59,7 @@
     <published>2022-11-22T01:00:00.000Z</published>
     <summary>用 Depends 做依赖注入、用 yield 管理资源、用 APIRouter 拆路由、用 Lifespan 管生命周期，一次讲清 FastAPI 进阶写法。</summary>
     <title>FastAPI 依赖注入与生命周期：Depends、APIRouter、Lifespan</title>
-    <updated>2026-12-22T03:30:27.194Z</updated>
+    <updated>2022-11-22T01:00:00.000Z</updated>
   </entry>
   <entry>
     <author>
@@ -77,7 +77,7 @@
     <published>2022-10-22T01:00:00.000Z</published>
     <summary>用 AsyncPostgresSaver + psycopg 异步连接池，把 LangGraph 每轮对话的 checkpoint 持久化到 PostgreSQL，实现多轮记忆。</summary>
     <title>LangGraph Checkpointer：把对话记忆存进 PostgreSQL</title>
-    <updated>2026-12-22T03:29:06.664Z</updated>
+    <updated>2022-10-22T01:00:00.000Z</updated>
   </entry>
   <entry>
     <author>
@@ -93,7 +93,7 @@
     <published>2022-10-15T01:00:00.000Z</published>
     <summary>数据类型、建表改表、增删改查、分组排序分页，以及事务的四大特性，一份 MySQL 常用语句速查。</summary>
     <title>MySQL 速查：DDL、DML、DQL 与事务</title>
-    <updated>2026-12-22T03:30:12.374Z</updated>
+    <updated>2022-10-15T01:00:00.000Z</updated>
   </entry>
   <entry>
     <author>
@@ -110,7 +110,7 @@
     <published>2022-10-12T01:00:00.000Z</published>
     <summary>用 Router / Service / Repository / Schema / Model 五层拆分 FastAPI 后端，讲清每一层的职责边界与数据流向。</summary>
     <title>FastAPI 分层架构：Router / Service / Repository 各司其职</title>
-    <updated>2026-12-22T03:29:06.028Z</updated>
+    <updated>2022-10-12T01:00:00.000Z</updated>
   </entry>
   <entry>
     <author>
@@ -129,7 +129,7 @@
     <published>2022-10-08T01:00:00.000Z</published>
     <summary>从整体架构、技术栈到环境依赖，先看清一个 AI 全栈 RAG 项目长什么样，再动手写代码。</summary>
     <title>认识 AI 全栈项目：架构与技术栈</title>
-    <updated>2026-12-22T03:30:11.734Z</updated>
+    <updated>2022-10-08T01:00:00.000Z</updated>
   </entry>
   <entry>
     <author>
@@ -145,7 +145,7 @@
     <published>2022-10-05T01:00:00.000Z</published>
     <summary>面向对象的封装、继承、方法重写、多态、鸭子类型、抽象类与异常处理，一次梳理清楚。</summary>
     <title>Python 面向对象进阶：封装、继承、多态与抽象类</title>
-    <updated>2026-12-22T03:29:05.494Z</updated>
+    <updated>2022-10-05T01:00:00.000Z</updated>
   </entry>
   <entry>
     <author>
@@ -161,7 +161,7 @@
     <published>2022-10-03T01:00:00.000Z</published>
     <summary>从零整理 Python 的容器类型、序列特性与函数基础，作为 AI 全栈学习的地基。</summary>
     <title>Python 基础速记：容器类型与函数</title>
-    <updated>2026-12-22T03:29:04.713Z</updated>
+    <updated>2022-10-03T01:00:00.000Z</updated>
   </entry>
   <entry>
     <author>
@@ -182,6 +182,6 @@
     <published>2022-10-01T01:00:00.000Z</published>
     <summary>收藏夹和聊天记录救不了记性。这里是我把踩过的坑、跑通的流程、想清楚的概念沉淀下来的地方。</summary>
     <title>开坑：为什么要维护一个自己的技术知识库</title>
-    <updated>2026-12-22T02:22:42.735Z</updated>
+    <updated>2022-10-01T01:00:00.000Z</updated>
   </entry>
 </feed>

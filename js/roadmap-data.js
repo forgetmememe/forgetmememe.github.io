@@ -1,11 +1,11 @@
-/* 保险顾问 RAG-Agent · 学习路线数据
+/* AI 全栈开发 · 技术学习路线数据
    以后要加阶段、改步骤、补代码或知识总结，只改这个文件即可：
    - 每个 phase 是一个阶段，steps 是可勾选的学习过程
    - code 是「整理的代码」，source 用 String.raw 保持原样
    - summary 是「知识总结」
-   进度会自动存进浏览器 localStorage（键：blog:roadmap:insurance-rag:v1）。 */
+   进度会自动存进浏览器 localStorage。 */
 window.ROADMAP_DATA = {
-  project: '保险顾问 RAG-Agent',
+  project: 'AI 全栈开发',
   subtitle: '从 FastAPI 分层到 LangGraph + Milvus 混合检索，用 35 天把一套可上线的 AI 全栈项目跑通。',
   start: '2026-12-22',
   end: '2027-01-25',
@@ -30,10 +30,10 @@ window.ROADMAP_DATA = {
       start: '2026-12-22',
       end: '2026-12-24',
       tags: ['架构', 'FastAPI', '目录设计'],
-      goal: '明确「保险顾问」要解决的 4 类高频问题（条款解释、险种对比、理赔流程、核保与等待期），画出从 React 到 Milvus 的完整请求链路，把仓库骨架立起来。',
+      goal: '梳理 4 类高频知识问答需求（概念解释、对比分析、流程步骤、边界条件），画出从 React 到 Milvus 的完整请求链路，把仓库骨架立起来。',
       outcome: '一张架构链路图 + 可运行的空壳前后端 + .env.example',
       steps: [
-        { id: 'p0-1', title: '需求拆解：列出 4 类高频保险问题，每类准备 2 条真实条款作为种子语料', detail: '条款解释 / 险种对比 / 理赔流程 / 等待期与核保', est: '2 h' },
+        { id: 'p0-1', title: '需求拆解：列出 4 类高频知识问题，每类准备 2 条真实文档作为种子语料', detail: '概念解释 / 对比分析 / 流程步骤 / 边界条件', est: '2 h' },
         { id: 'p0-2', title: '画数据流：浏览器 → Router → Service → LangGraph → 检索/重排 → DeepSeek → SSE 回传', detail: '把每一层的输入输出写在图上，后面写代码就不会迷路', est: '1.5 h' },
         { id: 'p0-3', title: '初始化仓库：backend（uv + FastAPI）与 frontend（Vite + React + TS + Ant Design），按五层建目录', detail: 'Router / Service / Repository / Schema / Model 各归其位', est: '2 h' },
         { id: 'p0-4', title: '配置 .env.example（Postgres、DeepSeek、Milvus 连接串）与 README 启动命令', detail: '两套 Postgres DSN 都要写进去', est: '1 h' }
@@ -41,9 +41,9 @@ window.ROADMAP_DATA = {
       code: [
         {
           title: '项目目录结构',
-          file: 'insurance-rag-agent/',
+          file: 'ai-rag-stack/',
           lang: 'text',
-          source: String.raw`insurance-rag-agent/
+          source: String.raw`ai-rag-stack/
 ├── frontend/                  # React 18 + Vite + TS + Ant Design
 │   ├── src/
 │   │   ├── api/               # fetch / SSE 封装
@@ -63,7 +63,7 @@ window.ROADMAP_DATA = {
 │   │   └── db/                # 异步引擎与 Session 依赖
 │   ├── scripts/               # 解析、入库、评测脚本
 │   └── Dockerfile
-├── data/                      # 原始条款 PDF 与解析后的 Markdown
+├── data/                      # 原始文档 PDF 与解析后的 Markdown
 ├── deploy/docker-compose.yml
 └── .env.example`
         },
@@ -89,7 +89,7 @@ async def lifespan(app: FastAPI):
     await engine.dispose()
 
 
-app = FastAPI(title="保险顾问 RAG-Agent", lifespan=lifespan)
+app = FastAPI(title="AI 全栈实战", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
@@ -117,9 +117,9 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     # SQLAlchemy 异步引擎用（postgresql+psycopg://）
-    database_url: str = "postgresql+psycopg://app:app@localhost:5432/insurance_agent"
+    database_url: str = "postgresql+psycopg://app:app@localhost:5432/ai_agent"
     # psycopg 连接池 / LangGraph Checkpointer 用（postgresql://）
-    psycopg_dsn: str = "postgresql://app:app@localhost:5432/insurance_agent"
+    psycopg_dsn: str = "postgresql://app:app@localhost:5432/ai_agent"
 
     deepseek_api_key: str = ""
     deepseek_base_url: str = "https://api.deepseek.com/v1"
@@ -137,7 +137,7 @@ settings = Settings()`
         { title: '分层职责', body: 'Router 只做参数校验与响应组装，Service 编排业务与 AI 流程，Repository 只碰数据库，Schema 与 ORM 模型分离——接口字段和表结构不会互相污染。' },
         { title: '两套 Postgres DSN', body: 'SQLAlchemy 异步引擎必须是 postgresql+psycopg://；psycopg_pool 和 LangGraph Checkpointer 用原生 postgresql://。在配置里同时声明，省得运行时拼接出错。' },
         { title: '为什么选 DeepSeek', body: '它提供 OpenAI 兼容接口，直接套 langchain-openai 的 ChatOpenAI，只改 base_url 和 model，后面换模型或加备用通道成本最低。' },
-        { title: '保险场景的底线', body: '条款是强领域语料，回答必须能指回「哪份条款的哪一段」。宁可回复「条款未提及」，也不让模型自由发挥。' }
+        { title: '问答场景的底线', body: '知识文档是强领域语料，回答必须能指回「哪份文档的哪一段」。宁可回复「文档未提及」，也不让模型自由发挥。' }
       ]
     },
     {
@@ -150,7 +150,7 @@ settings = Settings()`
       goal: '用 SQLAlchemy 2.0 异步 ORM + PostgreSQL 搭出会话、消息、文档三张表，按五层结构完成会话 CRUD，并能用 /docs 调通。',
       outcome: '可读写的会话/消息接口 + 第一版 Alembic 迁移',
       steps: [
-        { id: 'p1-1', title: '本地起一个 PostgreSQL（docker run postgres:16-alpine），建库 insurance_agent', detail: '先把库里外连通，再写代码', est: '0.5 h' },
+        { id: 'p1-1', title: '本地起一个 PostgreSQL（docker run postgres:16-alpine），建库 ai_agent', detail: '先把库里外连通，再写代码', est: '0.5 h' },
         { id: 'p1-2', title: '写 db/session.py：create_async_engine + async_sessionmaker，确认 psycopg3 异步驱动可用', detail: '注意 expire_on_commit=False', est: '1.5 h' },
         { id: 'p1-3', title: '定义 ORM 模型：Conversation、Message、Document（带 doc_type、insurer 等元数据）', detail: '一对多关系 + 级联删除', est: '2 h' },
         { id: 'p1-4', title: '按 Repository → Service → Router 顺序写会话 CRUD，用 /docs 逐个测一遍', detail: '依赖注入串起每一层', est: '2.5 h' },
@@ -313,7 +313,7 @@ async def create_conversation(
       outcome: '可多轮续聊的 Agent 图 + PostgreSQL 里的 checkpoint 表',
       steps: [
         { id: 'p2-1', title: '定义 AgentState（messages 用 add_messages reducer），先画出节点与边', detail: '状态里只放「流经节点需要的东西」', est: '1.5 h' },
-        { id: 'p2-2', title: '写 classify 条件边：闲聊直接答，保险问题走检索；rewrite 先用规则占位', detail: '先保证图能跑通，再换模型', est: '2 h' },
+        { id: 'p2-2', title: '写 classify 条件边：闲聊直接答，知识问题走检索；rewrite 先用规则占位', detail: '先保证图能跑通，再换模型', est: '2 h' },
         { id: 'p2-3', title: '接 AsyncPostgresSaver：单独建 AsyncConnectionPool，await checkpointer.setup() 建表', detail: 'autocommit=True + prepare_threshold=0', est: '2 h' },
         { id: 'p2-4', title: '用 thread_id = conversation_id 跑两轮对话，确认历史能续上', detail: '重启服务后仍能续上才算过', est: '1.5 h' },
         { id: 'p2-5', title: '把编译好的 graph 挂到 app.state.graph，在 FastAPI lifespan 里复用单例', detail: '不要在每次请求里重新 compile', est: '1 h' }
@@ -331,9 +331,9 @@ from langgraph.graph.message import add_messages
 class AgentState(TypedDict):
     messages: Annotated[list[AnyMessage], add_messages]  # 对话历史，自动追加
     question: str          # 本轮用户问题
-    intent: str            # insurance / chat
+    intent: str            # knowledge / chat
     rewritten_query: str   # 补全指代后的检索 query
-    documents: list[dict]  # 召回 + 重排后的条款片段
+    documents: list[dict]  # 召回 + 重排后的文档片段
     answer: str            # 最终回答`
         },
         {
@@ -352,7 +352,7 @@ from app.ai.nodes import classify, rewrite, retrieve, rerank, generate, smalltal
 
 
 def route(state: AgentState) -> Literal["rewrite", "smalltalk"]:
-    return "rewrite" if state["intent"] == "insurance" else "smalltalk"
+    return "rewrite" if state["intent"] == "knowledge" else "smalltalk"
 
 
 def build_graph(checkpointer):
@@ -410,21 +410,21 @@ from app.ai.reranker import rerank_documents
 
 async def classify(state: AgentState) -> dict:
     resp = await llm.ainvoke([
-        SystemMessage(content='判断用户问题是否属于保险咨询，只输出 JSON：{"intent": "insurance"} 或 {"intent": "chat"}'),
+        SystemMessage(content='判断用户问题是否属于知识问答，只输出 JSON：{"intent": "knowledge"} 或 {"intent": "chat"}'),
         HumanMessage(content=state["messages"][-1].content),
     ])
     try:
         intent = json.loads(resp.content)["intent"]
     except Exception:
-        intent = "insurance"          # 解析失败时保守走检索
+        intent = "knowledge"          # 解析失败时保守走检索
     return {"intent": intent, "question": state["messages"][-1].content}
 
 
 async def rewrite(state: AgentState) -> dict:
-    # 结合最近几轮历史补全指代： "它等待期多久" → "平安e生保的等待期多久"
+    # 结合最近几轮历史补全指代： "它怎么配置" → "Docker Compose 怎么配置"
     history = state["messages"][-4:-1]
     resp = await llm.ainvoke([
-        SystemMessage(content="把用户问题改写为独立可检索的问题，保留险种名与专有名词，只输出改写后的问题。"),
+        SystemMessage(content="把用户问题改写为独立可检索的问题，保留关键名词与专有名词，只输出改写后的问题。"),
         *history,
         HumanMessage(content=state["question"]),
     ])
@@ -446,15 +446,15 @@ async def generate(state: AgentState) -> dict:
         f"[{i + 1}] {d['product']}：{d['text']}" for i, d in enumerate(state["documents"])
     )
     resp = await llm.ainvoke([
-        SystemMessage(content="你是保险顾问。只根据给定条款片段回答，引用处标注 [编号]；不确定就直说条款未提及。"),
-        HumanMessage(content=f"条款片段：\n{context}\n\n用户问题：{state['question']}"),
+        SystemMessage(content="你是知识库问答助手。只根据给定文档片段回答，引用处标注 [编号]；不确定就直说文档未提及。"),
+        HumanMessage(content=f"文档片段：\n{context}\n\n用户问题：{state['question']}"),
     ])
     return {"answer": resp.content, "messages": [AIMessage(content=resp.content)]}
 
 
 async def smalltalk(state: AgentState) -> dict:
     resp = await llm.ainvoke([
-        SystemMessage(content="你是保险顾问助手。遇到寒暄直接回应，并引导用户提出具体的保险条款问题。"),
+        SystemMessage(content="你是知识库问答助手。遇到寒暄直接回应，并引导用户提出具体的文档问题。"),
         *state["messages"],
     ])
     return {"answer": resp.content, "messages": [AIMessage(content=resp.content)]}`
@@ -464,7 +464,7 @@ async def smalltalk(state: AgentState) -> dict:
         { title: 'add_messages reducer', body: '节点 return {"messages": [AIMessage(...)]} 时会追加而不是覆盖；配合 Checkpointer，同一个 thread 的历史自动累积。' },
         { title: 'thread_id 就是记忆隔离键', body: '传 conversation_id 作为 thread_id，同一会话自动续上历史；不同会话互不串扰。' },
         { title: 'Checkpointer 连接池参数', body: 'psycopg3 连接池需 autocommit=True、prepare_threshold=0；它用原生 postgresql:// DSN，和 SQLAlchemy 的 postgresql+psycopg:// 不是同一个字符串。' },
-        { title: '条件边的价值', body: '闲聊不进检索链，既省一次 Embedding + Rerank 的延迟，也避免无关问题被硬塞进条款回答。' }
+        { title: '条件边的价值', body: '闲聊不进检索链，既省一次 Embedding + Rerank 的延迟，也避免无关问题被硬塞进文档回答。' }
       ]
     },
     {
@@ -474,12 +474,12 @@ async def smalltalk(state: AgentState) -> dict:
       start: '2027-01-02',
       end: '2027-01-05',
       tags: ['MinerU', 'BGE-M3', 'Milvus 2.6', '文档解析'],
-      goal: '把保险条款 PDF 用 MinerU 转成带结构的 Markdown，按中文语义递归切块并加上来源元数据，用 BGE-M3 生成稠密 + 稀疏向量写入 Milvus 2.6。',
-      outcome: '解析 → 切块 → 编码 → 入库的完整脚本 + 一批可检索的条款片段',
+      goal: '把知识文档 PDF 用 MinerU 转成带结构的 Markdown，按中文语义递归切块并加上来源元数据，用 BGE-M3 生成稠密 + 稀疏向量写入 Milvus 2.6。',
+      outcome: '解析 → 切块 → 编码 → 入库的完整脚本 + 一批可检索的文档片段',
       steps: [
-        { id: 'p3-1', title: '准备 3–5 份条款 PDF（医疗险 / 重疾险 / 意外险各一份），跑通 MinerU 产出 Markdown', detail: '先看一份输出长什么样，再决定怎么清洗', est: '1.5 h' },
+        { id: 'p3-1', title: '准备 3–5 份文档 PDF（产品手册 / 技术规范 / 常见问答各一份），跑通 MinerU 产出 Markdown', detail: '先看一份输出长什么样，再决定怎么清洗', est: '1.5 h' },
         { id: 'p3-2', title: '读一遍解析结果：去掉页眉页脚与图片占位，保留 ## 章节标题作为层级元数据', detail: '标题层级是后面引用定位的锚点', est: '1.5 h' },
-        { id: 'p3-3', title: 'RecursiveCharacterTextSplitter 按 500 / overlap 60 切块，每条带上 doc_id、险种、章节', detail: '中文优先按章节、段落、句子切', est: '1.5 h' },
+        { id: 'p3-3', title: 'RecursiveCharacterTextSplitter 按 500 / overlap 60 切块，每条带上 doc_id、分类、章节', detail: '中文优先按章节、段落、句子切', est: '1.5 h' },
         { id: 'p3-4', title: 'BGE-M3 一次编码同时拿 dense 与 sparse，Milvus 建 collection 并写入', detail: 'schema 要加 SPARSE_FLOAT_VECTOR 字段', est: '3 h' },
         { id: 'p3-5', title: '用纯稠密检索查 3 个问题，先确认「能搜到」再做混合检索', detail: '把变量拆开，出问题好定位', est: '1 h' }
       ],
@@ -520,7 +520,7 @@ from langchain_text_splitters import RecursiveCharacterTextSplitter
 splitter = RecursiveCharacterTextSplitter(
     chunk_size=500,
     chunk_overlap=60,
-    # 中文优先按章节、段落、句子切，避免把一条条款从中间截断
+    # 中文优先按章节、段落、句子切，避免把一段内容从中间截断
     separators=["\n## ", "\n### ", "\n\n", "\n", "。", "；", "，", " "],
     length_function=len,
 )
@@ -535,9 +535,9 @@ def load_chunks(md_path: Path, meta: dict) -> list[dict]:
     return [
         {
             "text": chunk.strip(),
-            "doc_id": meta["doc_id"],          # 例如：pingan_esb
-            "product": meta["product"],        # 例如：平安e生保
-            "category": meta["category"],      # 医疗险 / 重疾险 / 意外险
+            "doc_id": meta["doc_id"],          # 例如：milvus_compose
+            "product": meta["product"],        # 例如：Docker Compose
+            "category": meta["category"],      # 产品手册 / 技术规范 / 常见问答
             "chunk_index": i,
         }
         for i, chunk in enumerate(chunks)
@@ -553,7 +553,7 @@ from FlagEmbedding import BGEM3FlagModel
 
 from app.core.config import settings
 
-COLLECTION = "insurance_clauses"
+COLLECTION = "knowledge_chunks"
 DIM = 1024
 
 client = MilvusClient(uri=settings.milvus_uri)
@@ -602,8 +602,8 @@ def ingest(chunks: list[dict]) -> int:
       ],
       summary: [
         { title: 'MinerU 解决什么', body: '把双栏 PDF、表格、标题层级转成结构化 Markdown，比 pdfplumber 纯文本抽取少很多断行噪音，章节标题还能拿来做元数据。' },
-        { title: '切块不是越碎越好', body: '500 字左右能保住一条完整条款；60 字 overlap 用来防止答案正好跨在切缝上。分隔符里加上中文句号/分号，避免半句被切开。' },
-        { title: '稠密 + 稀疏各管一段', body: '稠密向量管「意思相近」（等待期 ≈ 观察期），稀疏向量管「字面命中」（条款编号、病种名、药品名），两者必须一起用。' },
+        { title: '切块不是越碎越好', body: '500 字左右能保住一段完整内容；60 字 overlap 用来防止答案正好跨在切缝上。分隔符里加上中文句号/分号，避免半句被切开。' },
+        { title: '稠密 + 稀疏各管一段', body: '稠密向量管「意思相近」（部署 ≈ 上线），稀疏向量管「字面命中」（文档编号、配置项、命令名），两者必须一起用。' },
         { title: '一个模型喂两种索引', body: 'Milvus 2.6 支持 SPARSE_FLOAT_VECTOR；BGE-M3 同时输出 dense 与 lexical weights，一次前向就够，省一次模型加载和显存。' },
         { title: '元数据是引用展示的根', body: 'doc_id / product / category 入库时就要带齐，后面的过滤表达式和前端引用抽屉都靠它们。' }
       ]
@@ -615,12 +615,12 @@ def ingest(chunks: list[dict]) -> int:
       start: '2027-01-06',
       end: '2027-01-09',
       tags: ['Milvus', 'RRF', 'Cross-Encoder', '重排'],
-      goal: '用 Milvus hybrid_search 并发跑稠密 + 稀疏两路召回，RRF 融合后交给 Cross-Encoder 精排，输出带引用编号的 Top-5 条款片段。',
+      goal: '用 Milvus hybrid_search 并发跑稠密 + 稀疏两路召回，RRF 融合后交给 Cross-Encoder 精排，输出带引用编号的 Top-5 文档片段。',
       outcome: 'hybrid_retrieve + rerank_documents 两个可复用函数 + 10 条问题的对比记录',
       steps: [
         { id: 'p4-1', title: '写 AnnSearchRequest 两路请求，RRFRanker(k=60) 融合，top_k=20', detail: '先看融合前后的排序变化', est: '1.5 h' },
         { id: 'p4-2', title: '接 FlagReranker（bge-reranker-v2-m3）做 Cross-Encoder 重排，20 → 5', detail: 'normalize=True 后分数落在 0~1', est: '2 h' },
-        { id: 'p4-3', title: '加 product / category 过滤表达式，支持按险种限定检索范围', detail: 'expr 下推到标量过滤', est: '1 h' },
+        { id: 'p4-3', title: '加 product / category 过滤表达式，支持按分类限定检索范围', detail: 'expr 下推到标量过滤', est: '1 h' },
         { id: 'p4-4', title: '找 10 个问题手工对比：纯稠密 vs 混合 vs 混合+重排 的命中情况', detail: '把每条结果记在笔记里', est: '2.5 h' }
       ],
       code: [
@@ -687,14 +687,14 @@ async def rerank_documents(query: str, docs: list[dict], top_k: int = 5) -> list
     return [{**doc, "rerank_score": float(score)} for score, doc in ranked]
 
 
-# 用法示例：只查医疗险条款
-# docs = await hybrid_retrieve("门诊手术报销比例", expr='category == "医疗险"')`
+# 用法示例：只查技术规范文档
+# docs = await hybrid_retrieve("Milvus 怎么配置", expr='category == "技术规范"')`
         }
       ],
       summary: [
         { title: 'RRF 公式', body: 'score = Σ 1 / (k + rank_i)，k 取 60。它只使用名次、不比较原始分数，天然解决 BM25 分和余弦分不在一个量纲的问题。' },
         { title: '两阶段检索分工', body: '召回看「有没有」（Recall），重排看「对不对」（Precision）。Cross-Encoder 要逐对跑 Transformer，太慢，只适合给 20 条候选精排。' },
-        { title: '重排分还能做拒答阈值', body: 'Top-1 重排分低于 0.3 时走「条款未提及」分支，比让大模型硬编一个答案可靠得多。' },
+        { title: '重排分还能做拒答阈值', body: 'Top-1 重排分低于 0.3 时走「文档未提及」分支，比让大模型硬编一个答案可靠得多。' },
         { title: '标量过滤下推', body: 'expr 写在 AnnSearchRequest 上，Milvus 会先按 product / category 过滤再算向量，比查完再筛快很多。' }
       ]
     },
@@ -849,12 +849,12 @@ class ChatService:
       end: '2027-01-17',
       tags: ['React', 'Ant Design', 'TypeScript', 'SSE'],
       goal: '用 Vite + React + TS + Ant Design 搭出会话布局，实现「SSE 流式渲染 + 引用抽屉 + 文档上传」三件套。',
-      outcome: '可对话、能看引用来源、能上传条款入库的前端',
+      outcome: '可对话、能看引用来源、能上传文档入库的前端',
       steps: [
         { id: 'p6-1', title: 'Vite 初始化 + 配代理 /api → http://localhost:8000，AntD 暗色主题', detail: 'ConfigProvider theme.darkAlgorithm', est: '1 h' },
         { id: 'p6-2', title: '左侧会话列表（Layout.Sider + List），右侧消息流 + 底部 TextArea 发送', detail: '先把非流式布局搭好', est: '2 h' },
         { id: 'p6-3', title: 'fetch + ReadableStream 解析 SSE，边收边渲染 Markdown 与光标', detail: '注意 TextDecoder 的 stream 选项', est: '2.5 h' },
-        { id: 'p6-4', title: '引用角标 [1] 点击弹出 Drawer，展示条款原文与来源文档', detail: '长条款不堆在气泡里', est: '1.5 h' },
+        { id: 'p6-4', title: '引用角标 [1] 点击弹出 Drawer，展示文档原文与来源文档', detail: '长文档不堆在气泡里', est: '1.5 h' },
         { id: 'p6-5', title: '上传 PDF 走 Upload → POST /api/documents/ingest，显示入库进度', detail: '后端可以包成后台任务', est: '1.5 h' }
       ],
       code: [
@@ -949,7 +949,7 @@ export default function ChatPanel({ conversationId }: { conversationId: string }
   return (
     <div className="chat-panel">
       <Typography.Paragraph>
-        <ReactMarkdown>{answer || '输入你的保险问题…'}</ReactMarkdown>
+        <ReactMarkdown>{answer || '输入你的问题…'}</ReactMarkdown>
       </Typography.Paragraph>
 
       <Space wrap>
@@ -963,7 +963,7 @@ export default function ChatPanel({ conversationId }: { conversationId: string }
           value={question}
           onChange={(e) => setQuestion(e.target.value)}
           autoSize={{ minRows: 1, maxRows: 4 }}
-          placeholder="例如：平安e生保的等待期是多久？"
+          placeholder="例如：LangGraph 的 Checkpointer 怎么配置？"
         />
         <Button type="primary" loading={streaming} onClick={send}>发送</Button>
       </Space.Compact>
@@ -976,7 +976,7 @@ export default function ChatPanel({ conversationId }: { conversationId: string }
         { title: 'TextDecoder 要加 stream: true', body: '中文一个字 3 字节，可能被切在两个 chunk 之间；不开流式解码会出现乱码。' },
         { title: 'SSE 按空行切帧', body: 'buffer 用 \\n\\n 切，最后一段留在 buffer 里等下一块数据，不能 split 完就丢。' },
         { title: '函数式 setState', body: '流式追加必须写 setAnswer(prev => prev + text)，否则闭包拿到旧值，页面只显示最后一个 token。' },
-        { title: 'AntD 管布局，Markdown 交给 react-markdown', body: '引用用 Tag + Drawer，长条款不堆在气泡里，阅读更清爽。' }
+        { title: 'AntD 管布局，Markdown 交给 react-markdown', body: '引用用 Tag + Drawer，长文档不堆在气泡里，阅读更清爽。' }
       ]
     },
     {
@@ -1006,13 +1006,13 @@ export default function ChatPanel({ conversationId }: { conversationId: string }
     environment:
       POSTGRES_USER: app
       POSTGRES_PASSWORD: app
-      POSTGRES_DB: insurance_agent
+      POSTGRES_DB: ai_agent
     volumes:
       - pg_data:/var/lib/postgresql/data
     ports:
       - "5432:5432"
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U app -d insurance_agent"]
+      test: ["CMD-SHELL", "pg_isready -U app -d ai_agent"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -1057,8 +1057,8 @@ export default function ChatPanel({ conversationId }: { conversationId: string }
     build: ../backend
     env_file: ../.env
     environment:
-      DATABASE_URL: postgresql+psycopg://app:app@postgres:5432/insurance_agent
-      PSYCOPG_DSN: postgresql://app:app@postgres:5432/insurance_agent
+      DATABASE_URL: postgresql+psycopg://app:app@postgres:5432/ai_agent
+      PSYCOPG_DSN: postgresql://app:app@postgres:5432/ai_agent
       MILVUS_URI: http://milvus:19530
     depends_on:
       postgres:
@@ -1122,12 +1122,12 @@ volumes:
       start: '2027-01-22',
       end: '2027-01-25',
       tags: ['评测', 'Hit@5', 'MRR', '复盘'],
-      goal: '准备 30 条保险问题评测集，量化检索命中与回答质量，把踩过的坑写进博客，形成可复用的经验。',
+      goal: '准备 30 条知识问答评测集，量化检索命中与回答质量，把踩过的坑写进博客，形成可复用的经验。',
       outcome: '一份检索评测脚本 + 一篇项目复盘文章',
       steps: [
-        { id: 'p8-1', title: '整理 30 条问题 + 期望命中的条款片段，覆盖医疗险 / 重疾险 / 意外险', detail: '包含指代追问与「条款未提及」类问题', est: '2 h' },
+        { id: 'p8-1', title: '整理 30 条问题 + 期望命中的文档片段，覆盖产品手册 / 技术规范 / 常见问答', detail: '包含指代追问与「文档未提及」类问题', est: '2 h' },
         { id: 'p8-2', title: '脚本统计 Hit@5、MRR，对比纯稠密 / 混合 / 混合+重排三组', detail: '每次改参数都重跑一遍', est: '2 h' },
-        { id: 'p8-3', title: '人工抽检 10 条回答的引用准确性，记录拒答与幻觉 case', detail: '模型说了条款里没有的 = 幻觉', est: '1.5 h' },
+        { id: 'p8-3', title: '人工抽检 10 条回答的引用准确性，记录拒答与幻觉 case', detail: '模型说了文档里没有的 = 幻觉', est: '1.5 h' },
         { id: 'p8-4', title: '写一篇项目复盘文章，并回到本页勾选完成', detail: '三个月的自己能照着再做一遍', est: '1.5 h' }
       ],
       code: [
@@ -1157,16 +1157,16 @@ async def evaluate(cases: list[dict]) -> dict:
 
 if __name__ == "__main__":
     cases = [
-        {"question": "平安e生保的等待期是多久？", "gold_doc_id": "pingan_esb"},
-        {"question": "重疾险轻症赔付比例一般是多少？", "gold_doc_id": "cic_redefine"},
+        {"question": "Docker Compose 怎么配置 Milvus？", "gold_doc_id": "milvus_compose"},
+        {"question": "LangGraph Checkpointer 怎么接入 Postgres？", "gold_doc_id": "langgraph_postgres"},
     ]
     print(asyncio.run(evaluate(cases)))`
         }
       ],
       summary: [
-        { title: 'Hit@5 与 MRR 一起看', body: 'Hit@5 衡量正确条款有没有进前五，MRR 看排得靠不靠前；两者一起看才能判断是召回问题还是排序问题。' },
+        { title: 'Hit@5 与 MRR 一起看', body: 'Hit@5 衡量正确文档有没有进前五，MRR 看排得靠不靠前；两者一起看才能判断是召回问题还是排序问题。' },
         { title: '评测集不用大', body: '30 条覆盖高频问题就足够发现趋势；每次改 chunk 参数或 rerank 策略都跑一遍，再决定是否上线。' },
-        { title: '人工抽检看「引用是否支持回答」', body: '模型说了条款里没有的内容就是幻觉，哪怕读着很合理，也要记为失败 case。' },
+        { title: '人工抽检看「引用是否支持回答」', body: '模型说了文档里没有的内容就是幻觉，哪怕读着很合理，也要记为失败 case。' },
         { title: '失败归三类', body: '没召回（改切块 / 混合检索）、召回错（加重排 / 阈值）、幻觉（改 prompt / 拒答阈值），按类修比盲改参数快。' }
       ]
     }

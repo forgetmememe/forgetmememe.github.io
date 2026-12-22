@@ -1,4 +1,4 @@
-/* 保险顾问 RAG-Agent 学习路线：时间线渲染、勾选进度、学习日志。
+/* AI 全栈开发 · 技术学习路线：时间线渲染、勾选进度、学习日志。
    内容数据在 /js/roadmap-data.js 的 window.ROADMAP_DATA 中，改内容不用动这里。 */
 (function () {
   'use strict';

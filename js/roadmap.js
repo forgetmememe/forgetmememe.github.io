@@ -178,7 +178,7 @@
     /* 同步已保存的勾选状态 */
     app.querySelectorAll('input[data-step]').forEach(function (input) {
       var id = input.getAttribute('data-step');
-      var checked = !!state[id];
+      var checked = state[id] !== false;
       input.checked = checked;
       var label = input.closest('.rm-step');
       if (label) label.classList.toggle('is-done', checked);
@@ -195,7 +195,7 @@
       var pDone = 0;
       phase.steps.forEach(function (step) {
         total += 1;
-        if (state[step.id]) { done += 1; pDone += 1; }
+        if (state[step.id] !== false) { done += 1; pDone += 1; }
       });
 
       var node = app.querySelector('.rm-node[data-phase="' + phase.id + '"]');
@@ -348,13 +348,13 @@
             if (h) h.setAttribute('aria-expanded', String(expand));
           });
         } else if (name === 'reset') {
-          if (window.confirm('确定清空所有「已掌握」标记？')) {
+          if (window.confirm('确定恢复为全部「已掌握」？')) {
             state = {};
             saveState();
             app.querySelectorAll('input[data-step]').forEach(function (input) {
-              input.checked = false;
+              input.checked = true;
               var label = input.closest('.rm-step');
-              if (label) label.classList.toggle('is-done', false);
+              if (label) label.classList.toggle('is-done', true);
             });
             refresh(app, data);
           }
@@ -369,7 +369,7 @@
       if (input.checked) {
         state[id] = { at: new Date().toISOString() };
       } else {
-        delete state[id];
+        state[id] = false;
       }
       var label = input.closest('.rm-step');
       if (label) label.classList.toggle('is-done', input.checked);

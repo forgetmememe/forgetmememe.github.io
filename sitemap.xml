@@ -2,6 +2,33 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   
   <url>
+    <loc>https://forgetmememe.github.io/2022/10/01/why-i-keep-a-tech-wiki/</loc>
+    
+    <lastmod>2026-12-22</lastmod>
+    
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  <url>
+    <loc>https://forgetmememe.github.io/2026/12/13/silent-bugs-powershell-yaml-replace/</loc>
+    
+    <lastmod>2026-12-22</lastmod>
+    
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  <url>
+    <loc>https://forgetmememe.github.io/2026/12/13/hexo8-stellar-github-pages/</loc>
+    
+    <lastmod>2026-12-22</lastmod>
+    
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  <url>
     <loc>https://forgetmememe.github.io/roadmap/index.html</loc>
     
     <lastmod>2026-12-22</lastmod>
@@ -19,33 +46,6 @@
     <priority>0.6</priority>
   </url>
   
-  <url>
-    <loc>https://forgetmememe.github.io/2026/12/13/silent-bugs-powershell-yaml-replace/</loc>
-    
-    <lastmod>2026-12-14</lastmod>
-    
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  
-  <url>
-    <loc>https://forgetmememe.github.io/2022/10/01/why-i-keep-a-tech-wiki/</loc>
-    
-    <lastmod>2026-12-14</lastmod>
-    
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  
-  <url>
-    <loc>https://forgetmememe.github.io/2026/12/13/hexo8-stellar-github-pages/</loc>
-    
-    <lastmod>2026-12-13</lastmod>
-    
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  
 
   <url>
     <loc>https://forgetmememe.github.io/</loc>
@@ -56,77 +56,112 @@
 
   
   <url>
-    <loc>https://forgetmememe.github.io/tags/Hexo/</loc>
+    <loc>https://forgetmememe.github.io/tags/Milvus/</loc>
     <lastmod>2026-12-22</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
   </url>
   
   <url>
-    <loc>https://forgetmememe.github.io/tags/GitHub-Pages/</loc>
+    <loc>https://forgetmememe.github.io/tags/RAG/</loc>
     <lastmod>2026-12-22</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
   </url>
   
   <url>
-    <loc>https://forgetmememe.github.io/tags/Node-js/</loc>
+    <loc>https://forgetmememe.github.io/tags/%E6%B7%B7%E5%90%88%E6%A3%80%E7%B4%A2/</loc>
     <lastmod>2026-12-22</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
   </url>
   
   <url>
-    <loc>https://forgetmememe.github.io/tags/%E9%9D%99%E6%80%81%E7%AB%99%E7%82%B9/</loc>
+    <loc>https://forgetmememe.github.io/tags/%E5%90%91%E9%87%8F%E6%95%B0%E6%8D%AE%E5%BA%93/</loc>
     <lastmod>2026-12-22</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
   </url>
   
   <url>
-    <loc>https://forgetmememe.github.io/tags/%E5%89%8D%E7%AB%AF/</loc>
+    <loc>https://forgetmememe.github.io/tags/DeepSeek/</loc>
     <lastmod>2026-12-22</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
   </url>
   
   <url>
-    <loc>https://forgetmememe.github.io/tags/%E6%96%B9%E6%B3%95%E8%AE%BA/</loc>
+    <loc>https://forgetmememe.github.io/tags/FastAPI/</loc>
     <lastmod>2026-12-22</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
   </url>
   
   <url>
-    <loc>https://forgetmememe.github.io/tags/%E7%9F%A5%E8%AF%86%E7%AE%A1%E7%90%86/</loc>
+    <loc>https://forgetmememe.github.io/tags/SQLAlchemy/</loc>
     <lastmod>2026-12-22</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
   </url>
   
   <url>
-    <loc>https://forgetmememe.github.io/tags/PowerShell/</loc>
+    <loc>https://forgetmememe.github.io/tags/PostgreSQL/</loc>
     <lastmod>2026-12-22</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
   </url>
   
   <url>
-    <loc>https://forgetmememe.github.io/tags/YAML/</loc>
+    <loc>https://forgetmememe.github.io/tags/LangGraph/</loc>
     <lastmod>2026-12-22</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
   </url>
   
   <url>
-    <loc>https://forgetmememe.github.io/tags/JavaScript/</loc>
+    <loc>https://forgetmememe.github.io/tags/LangChain/</loc>
     <lastmod>2026-12-22</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
   </url>
   
   <url>
-    <loc>https://forgetmememe.github.io/tags/%E8%B0%83%E8%AF%95/</loc>
+    <loc>https://forgetmememe.github.io/tags/React/</loc>
+    <lastmod>2026-12-22</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.2</priority>
+  </url>
+  
+  <url>
+    <loc>https://forgetmememe.github.io/tags/Ant-Design/</loc>
+    <lastmod>2026-12-22</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.2</priority>
+  </url>
+  
+  <url>
+    <loc>https://forgetmememe.github.io/tags/TypeScript/</loc>
+    <lastmod>2026-12-22</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.2</priority>
+  </url>
+  
+  <url>
+    <loc>https://forgetmememe.github.io/tags/Docker/</loc>
+    <lastmod>2026-12-22</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.2</priority>
+  </url>
+  
+  <url>
+    <loc>https://forgetmememe.github.io/tags/SSE/</loc>
+    <lastmod>2026-12-22</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.2</priority>
+  </url>
+  
+  <url>
+    <loc>https://forgetmememe.github.io/tags/%E5%A4%A7%E6%A8%A1%E5%9E%8B/</loc>
     <lastmod>2026-12-22</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>

@@ -1,37 +1,37 @@
-/* AI 全栈开发 · 技术学习路线数据
+/* AI 全栈开发 · 成长记录数据
    以后要加阶段、改步骤、补代码或知识总结，只改这个文件即可：
-   - 每个 phase 是一个阶段，steps 是可勾选的学习过程
+   - 每个 phase 是一个阶段，steps 是当时学过的知识点
    - code 是「整理的代码」，source 用 String.raw 保持原样
    - summary 是「知识总结」
-   进度会自动存进浏览器 localStorage。 */
+   掌握状态会自动存进浏览器 localStorage。 */
 window.ROADMAP_DATA = {
-  project: 'AI 全栈开发',
-  subtitle: '从 FastAPI 分层到 LangGraph + Milvus 混合检索，用 35 天把一套可上线的 AI 全栈项目跑通。',
-  start: '2026-12-22',
-  end: '2027-01-25',
-  updated: '2026-12-22',
+  project: 'AI 全栈 · 从新手到老手',
+  subtitle: '2022 年下半年，从只会照着教程写 CRUD，到独立交付一套 AI 全栈 RAG 系统——四个月的成长记录。',
+  start: '2022-09-01',
+  end: '2022-12-31',
+  updated: '2022-12-31',
   logs: [
     {
-      date: '2026-12-22',
-      title: '路线立项',
-      body: '把技术栈拆成 9 个阶段、42 个可勾选步骤，总周期 35 天（12.22 → 01.25），每个阶段都配了过程、代码和总结。'
+      date: '2022-09-01',
+      title: '第一天 · 下定决心',
+      body: '不再零散看教程，按 FastAPI → LangGraph → Milvus 一条线系统啃四个月，把每一步都记下来。'
     },
     {
-      date: '2026-12-22',
-      title: '第一批骨架就位',
-      body: 'P0 的目录结构与配置代码已整理进页面，接下来从 FastAPI 分层和 PostgreSQL 异步连接开始。'
+      date: '2022-12-31',
+      title: '收官 · 回看四个月',
+      body: '从画不出请求链路，到能独立交付一套带检索的问答系统。回头再看，每个踩过的坑都成了经验。'
     }
   ],
   phases: [
     {
       id: 'p0',
       label: 'P0',
-      title: '立项与架构设计',
-      start: '2026-12-22',
-      end: '2026-12-24',
+      title: '起步 · 看懂全栈架构',
+      start: '2022-09-01',
+      end: '2022-09-14',
       tags: ['架构', 'FastAPI', '目录设计'],
-      goal: '梳理 4 类高频知识问答需求（概念解释、对比分析、流程步骤、边界条件），画出从 React 到 Milvus 的完整请求链路，把仓库骨架立起来。',
-      outcome: '一张架构链路图 + 可运行的空壳前后端 + .env.example',
+      goal: '刚起步时连请求链路都画不全。这阶段硬啃：把「浏览器 → Router → Service → LangGraph → 检索 → 大模型」这条链路看懂，再照着搭出空壳仓库。',
+      outcome: '一张画明白的架构链路图 + 能跑的空壳前后端 + .env.example',
       steps: [
         { id: 'p0-1', title: '需求拆解：列出 4 类高频知识问题，每类准备 2 条真实文档作为种子语料', detail: '概念解释 / 对比分析 / 流程步骤 / 边界条件', est: '2 h' },
         { id: 'p0-2', title: '画数据流：浏览器 → Router → Service → LangGraph → 检索/重排 → DeepSeek → SSE 回传', detail: '把每一层的输入输出写在图上，后面写代码就不会迷路', est: '1.5 h' },
@@ -40,7 +40,7 @@ window.ROADMAP_DATA = {
       ],
       code: [
         {
-          title: '项目目录结构',
+          title: '目录结构',
           file: 'ai-rag-stack/',
           lang: 'text',
           source: String.raw`ai-rag-stack/
@@ -143,11 +143,11 @@ settings = Settings()`
     {
       id: 'p1',
       label: 'P1',
-      title: '后端分层与异步数据库',
-      start: '2026-12-25',
-      end: '2026-12-28',
+      title: '入门 · 后端分层与异步数据库',
+      start: '2022-09-15',
+      end: '2022-09-28',
       tags: ['FastAPI', 'SQLAlchemy', 'PostgreSQL', 'psycopg'],
-      goal: '用 SQLAlchemy 2.0 异步 ORM + PostgreSQL 搭出会话、消息、文档三张表，按五层结构完成会话 CRUD，并能用 /docs 调通。',
+      goal: '第一次写异步 ORM，总被 session 和连接池绕晕。这阶段用 SQLAlchemy 2.0 + PostgreSQL 搭出会话、消息、文档三张表，按五层结构跑通会话 CRUD。',
       outcome: '可读写的会话/消息接口 + 第一版 Alembic 迁移',
       steps: [
         { id: 'p1-1', title: '本地起一个 PostgreSQL（docker run postgres:16-alpine），建库 ai_agent', detail: '先把库里外连通，再写代码', est: '0.5 h' },
@@ -305,11 +305,11 @@ async def create_conversation(
     {
       id: 'p2',
       label: 'P2',
-      title: 'LangGraph 工作流与持久记忆',
-      start: '2026-12-29',
-      end: '2027-01-01',
+      title: '进阶 · LangGraph 工作流与持久记忆',
+      start: '2022-09-29',
+      end: '2022-10-12',
       tags: ['LangGraph', 'Checkpointer', 'State', 'AsyncPostgresSaver'],
-      goal: '用 LangGraph 的 State / Node / Edge 把「分类 → 改写 → 检索 → 重排 → 生成」串成状态图，并用 AsyncPostgresSaver 把每轮对话存入 PostgreSQL，实现多轮记忆。',
+      goal: '之前连状态图是什么都没概念。这阶段把「分类 → 改写 → 检索 → 重排 → 生成」串成 StateGraph，用 AsyncPostgresSaver 把每轮对话存进 PostgreSQL，实现多轮记忆。',
       outcome: '可多轮续聊的 Agent 图 + PostgreSQL 里的 checkpoint 表',
       steps: [
         { id: 'p2-1', title: '定义 AgentState（messages 用 add_messages reducer），先画出节点与边', detail: '状态里只放「流经节点需要的东西」', est: '1.5 h' },
@@ -470,11 +470,11 @@ async def smalltalk(state: AgentState) -> dict:
     {
       id: 'p3',
       label: 'P3',
-      title: '文档解析与切分入库',
-      start: '2027-01-02',
-      end: '2027-01-05',
+      title: '进阶 · 文档解析与切分入库',
+      start: '2022-10-13',
+      end: '2022-10-26',
       tags: ['MinerU', 'BGE-M3', 'Milvus 2.6', '文档解析'],
-      goal: '把知识文档 PDF 用 MinerU 转成带结构的 Markdown，按中文语义递归切块并加上来源元数据，用 BGE-M3 生成稠密 + 稀疏向量写入 Milvus 2.6。',
+      goal: '第一次知道向量检索不是把文档直接塞进去。这阶段用 MinerU 转 Markdown，按中文语义切块，再用 BGE-M3 生成稠密 + 稀疏向量写入 Milvus 2.6。',
       outcome: '解析 → 切块 → 编码 → 入库的完整脚本 + 一批可检索的文档片段',
       steps: [
         { id: 'p3-1', title: '准备 3–5 份文档 PDF（产品手册 / 技术规范 / 常见问答各一份），跑通 MinerU 产出 Markdown', detail: '先看一份输出长什么样，再决定怎么清洗', est: '1.5 h' },
@@ -611,11 +611,11 @@ def ingest(chunks: list[dict]) -> int:
     {
       id: 'p4',
       label: 'P4',
-      title: '混合检索与重排',
-      start: '2027-01-06',
-      end: '2027-01-09',
+      title: '进阶 · 混合检索与重排',
+      start: '2022-10-27',
+      end: '2022-11-09',
       tags: ['Milvus', 'RRF', 'Cross-Encoder', '重排'],
-      goal: '用 Milvus hybrid_search 并发跑稠密 + 稀疏两路召回，RRF 融合后交给 Cross-Encoder 精排，输出带引用编号的 Top-5 文档片段。',
+      goal: '单路检索命中率总上不去，开始明白「混合」的意义。这阶段用 hybrid_search 并发跑稠密 + 稀疏两路召回，RRF 融合后交给 Cross-Encoder 精排。',
       outcome: 'hybrid_retrieve + rerank_documents 两个可复用函数 + 10 条问题的对比记录',
       steps: [
         { id: 'p4-1', title: '写 AnnSearchRequest 两路请求，RRFRanker(k=60) 融合，top_k=20', detail: '先看融合前后的排序变化', est: '1.5 h' },
@@ -701,11 +701,11 @@ async def rerank_documents(query: str, docs: list[dict], top_k: int = 5) -> list
     {
       id: 'p5',
       label: 'P5',
-      title: 'DeepSeek 接入与 SSE 流式输出',
-      start: '2027-01-10',
-      end: '2027-01-13',
+      title: '熟练 · DeepSeek 接入与 SSE 流式',
+      start: '2022-11-10',
+      end: '2022-11-23',
       tags: ['DeepSeek', 'LangChain', 'SSE', 'FastAPI'],
-      goal: '用 OpenAI 兼容接口接 DeepSeek，让 LangGraph 的生成节点流式产出 token，通过 FastAPI SSE 推给前端，结束时把引用列表一起写进消息表。',
+      goal: '接模型、做流式，第一次体会到「逐 token 输出」的爽感。用 OpenAI 兼容接口接 DeepSeek，让生成节点流式产出，经 FastAPI SSE 推给前端。',
       outcome: 'POST /api/chat/stream 可用，curl 能看到逐 token 输出',
       steps: [
         { id: 'p5-1', title: '用 ChatOpenAI 指向 https://api.deepseek.com/v1，确认 deepseek-chat 能正常 astream', detail: '只改 base_url / model，不换 SDK', est: '1 h' },
@@ -844,11 +844,11 @@ class ChatService:
     {
       id: 'p6',
       label: 'P6',
-      title: '前端 React + Ant Design',
-      start: '2027-01-14',
-      end: '2027-01-17',
+      title: '熟练 · React + Ant Design 前端',
+      start: '2022-11-24',
+      end: '2022-12-07',
       tags: ['React', 'Ant Design', 'TypeScript', 'SSE'],
-      goal: '用 Vite + React + TS + Ant Design 搭出会话布局，实现「SSE 流式渲染 + 引用抽屉 + 文档上传」三件套。',
+      goal: '把后端的能力变成能点的界面。用 Vite + React + TS + Ant Design 搭出会话布局，实现「SSE 流式渲染 + 引用抽屉 + 文档上传」。',
       outcome: '可对话、能看引用来源、能上传文档入库的前端',
       steps: [
         { id: 'p6-1', title: 'Vite 初始化 + 配代理 /api → http://localhost:8000，AntD 暗色主题', detail: 'ConfigProvider theme.darkAlgorithm', est: '1 h' },
@@ -982,11 +982,11 @@ export default function ChatPanel({ conversationId }: { conversationId: string }
     {
       id: 'p7',
       label: 'P7',
-      title: 'Docker Compose 部署',
-      start: '2027-01-18',
-      end: '2027-01-21',
+      title: '熟练 · Docker Compose 部署',
+      start: '2022-12-08',
+      end: '2022-12-21',
       tags: ['Docker', 'Docker Compose', 'Nginx', 'Milvus'],
-      goal: '用一个 docker compose up -d 拉起前端、后端、PostgreSQL 和 Milvus（etcd + MinIO + standalone），解决容器间健康检查与 SSE 代理缓冲问题。',
+      goal: '「在我机器上能跑」和「一条命令拉起」是两码事。用一个 docker compose up -d 拉起前后端、PostgreSQL 和 Milvus，解决健康检查与 SSE 代理缓冲。',
       outcome: '一条命令启动的全栈环境 + README 端口表与排错清单',
       steps: [
         { id: 'p7-1', title: '写 backend Dockerfile（python:3.12-slim + uv）与 frontend 多阶段构建 + Nginx', detail: '前端构建产物丢进 nginx:alpine', est: '1.5 h' },
@@ -1118,17 +1118,17 @@ volumes:
     {
       id: 'p8',
       label: 'P8',
-      title: '联调、评测与复盘',
-      start: '2027-01-22',
-      end: '2027-01-25',
+      title: '老手 · 评测与复盘',
+      start: '2022-12-22',
+      end: '2022-12-31',
       tags: ['评测', 'Hit@5', 'MRR', '复盘'],
-      goal: '准备 30 条知识问答评测集，量化检索命中与回答质量，把踩过的坑写进博客，形成可复用的经验。',
-      outcome: '一份检索评测脚本 + 一篇项目复盘文章',
+      goal: '能跑通不等于做得好。准备 30 条问答评测集，量化检索命中与回答质量，把四个月踩过的坑写下来，形成可复用的经验。',
+      outcome: '一份检索评测脚本 + 一篇四个月成长复盘',
       steps: [
         { id: 'p8-1', title: '整理 30 条问题 + 期望命中的文档片段，覆盖产品手册 / 技术规范 / 常见问答', detail: '包含指代追问与「文档未提及」类问题', est: '2 h' },
         { id: 'p8-2', title: '脚本统计 Hit@5、MRR，对比纯稠密 / 混合 / 混合+重排三组', detail: '每次改参数都重跑一遍', est: '2 h' },
         { id: 'p8-3', title: '人工抽检 10 条回答的引用准确性，记录拒答与幻觉 case', detail: '模型说了文档里没有的 = 幻觉', est: '1.5 h' },
-        { id: 'p8-4', title: '写一篇项目复盘文章，并回到本页勾选完成', detail: '三个月的自己能照着再做一遍', est: '1.5 h' }
+        { id: 'p8-4', title: '写一篇四个月成长复盘，并回到本页勾选「已掌握」', detail: '过两年也能照着这份记录再来一遍', est: '1.5 h' }
       ],
       code: [
         {

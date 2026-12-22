@@ -1,9 +1,9 @@
-/* AI 全栈开发 · 技术学习路线：时间线渲染、勾选进度、学习日志。
+/* AI 全栈开发 · 成长记录：时间线渲染、掌握标记、成长日志。
    内容数据在 /js/roadmap-data.js 的 window.ROADMAP_DATA 中，改内容不用动这里。 */
 (function () {
   'use strict';
 
-  var STORAGE_KEY = 'blog:roadmap:insurance-rag:v1';
+  var STORAGE_KEY = 'blog:roadmap:growth:v1';
   var WEEKDAYS = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
   var codeStore = {};
   var state = {};
@@ -59,7 +59,6 @@
   function render(app, data) {
     state = loadState();
     codeStore = {};
-    var today = todayStr();
     var totalSteps = 0;
     var totalDays = daysBetween(data.start, data.end) + 1;
 
@@ -69,28 +68,28 @@
 
     /* 头部总览 */
     html += '<header class="rm-hero">';
-    html += '<div class="rm-kicker">LEARNING ROADMAP · ' + esc(data.start.replace(/-/g, '.')) + ' — ' + esc(data.end.replace(/-/g, '.')) + '</div>';
-    html += '<div class="rm-hero-title">' + esc(data.project) + '<span>学习路线</span></div>';
+    html += '<div class="rm-kicker">GROWTH LOG · ' + esc(data.start.replace(/-/g, '.')) + ' — ' + esc(data.end.replace(/-/g, '.')) + '</div>';
+    html += '<div class="rm-hero-title">' + esc(data.project) + '<span>成长记录</span></div>';
     html += '<p class="rm-sub">' + esc(data.subtitle) + '</p>';
     html += '<div class="rm-stats">' +
-      '<div class="rm-stat"><b>' + totalDays + '</b><span>天 · 总周期</span></div>' +
+      '<div class="rm-stat"><b>' + totalDays + '</b><span>天 · 成长跨度</span></div>' +
       '<div class="rm-stat"><b>' + data.phases.length + '</b><span>个阶段</span></div>' +
-      '<div class="rm-stat"><b>' + totalSteps + '</b><span>个可勾选步骤</span></div>' +
-      '<div class="rm-stat"><b data-rm-percent>0%</b><span>当前进度</span></div>' +
+      '<div class="rm-stat"><b>' + totalSteps + '</b><span>个知识点</span></div>' +
+      '<div class="rm-stat"><b data-rm-percent>0%</b><span>掌握进度</span></div>' +
       '</div>';
     html += '<div class="rm-progress" role="progressbar" aria-label="学习进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="rm-progress-fill" data-rm-bar></span></div>';
     html += '<div class="rm-toolbar">' +
       '<button type="button" class="rm-tool" data-action="expand">全部展开</button>' +
       '<button type="button" class="rm-tool" data-action="collapse">全部收起</button>' +
       '<button type="button" class="rm-tool rm-tool-danger" data-action="reset">重置勾选</button>' +
-      '<span class="rm-toolbar-hint">勾选记录自动存在本机浏览器，刷新不丢</span>' +
+      '<span class="rm-toolbar-hint">勾选 = 已掌握，自动存本机浏览器，刷新不丢</span>' +
       '</div>';
     html += '</header>';
 
     /* 时间线 */
     html += '<ol class="rm-timeline">';
-    data.phases.forEach(function (phase) {
-      var openByDefault = today >= phase.start && today <= phase.end;
+    data.phases.forEach(function (phase, phaseIndex) {
+      var openByDefault = phaseIndex === 0;
       var rangeText = mmdd(phase.start) + ' ' + weekday(phase.start) + ' – ' + mmdd(phase.end) + ' ' + weekday(phase.end);
       var tags = phase.tags.map(function (t) { return '<span class="rm-tag">' + esc(t) + '</span>'; }).join('');
 
@@ -168,8 +167,8 @@
 
     /* 学习日志 */
     html += '<section class="rm-log">' +
-      '<div class="rm-log-head"><div class="rm-log-title">学习日志</div>' +
-      '<div class="rm-log-sub">自动记录每次勾选完成的时间，也保留手动写下的里程碑</div></div>' +
+      '<div class="rm-log-head"><div class="rm-log-title">成长日志</div>' +
+      '<div class="rm-log-sub">自动记录你标记「掌握」的时间，也保留当时写下的里程碑</div></div>' +
       '<ul class="rm-log-list" data-rm-log></ul>' +
       '</section>';
     html += '<p class="rm-foot">数据文件：source/js/roadmap-data.js · 最后更新 ' + esc(data.updated) + '</p>';
@@ -191,7 +190,6 @@
   function refresh(app, data) {
     var total = 0;
     var done = 0;
-    var today = todayStr();
 
     data.phases.forEach(function (phase) {
       var pDone = 0;
@@ -204,16 +202,13 @@
       if (!node) return;
       var statusEl = node.querySelector('[data-rm-status]');
       var status = 'todo';
-      var text = '待开始';
+      var text = '未掌握';
       if (pDone === phase.steps.length && phase.steps.length > 0) {
         status = 'done';
-        text = '已完成';
+        text = '已掌握';
       } else if (pDone > 0) {
         status = 'doing';
-        text = '进行中 · ' + pDone + '/' + phase.steps.length;
-      } else if (today >= phase.start && today <= phase.end) {
-        status = 'active';
-        text = '今日阶段';
+        text = '掌握中 · ' + pDone + '/' + phase.steps.length;
       }
       node.classList.toggle('is-done', status === 'done');
       node.classList.toggle('is-doing', status === 'doing' || status === 'active');
@@ -255,7 +250,7 @@
           items.push({
             sort: record.at,
             time: formatDateTime(record.at),
-            title: '完成 · ' + step.title,
+            title: '掌握 · ' + step.title,
             body: phase.label + ' ' + phase.title
           });
         }
@@ -353,7 +348,7 @@
             if (h) h.setAttribute('aria-expanded', String(expand));
           });
         } else if (name === 'reset') {
-          if (window.confirm('确定清空所有勾选与完成时间记录？')) {
+          if (window.confirm('确定清空所有「已掌握」标记？')) {
             state = {};
             saveState();
             app.querySelectorAll('input[data-step]').forEach(function (input) {
